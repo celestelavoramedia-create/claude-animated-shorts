@@ -4,7 +4,8 @@ import { Pen, INK, blobPts } from "./toon";
 import { drawChar, extra, tee, HERO, HERO_PLAIN, DOC, GUY, Look, Pose } from "./cast";
 import { school, theatre, street, beam, aim, pool, blob, glow, lineMats, DESKS, paint, box, cyl, inked, lam } from "./world";
 
-export const FPS = 30, DUR = 56.15, FRAMES = Math.round(DUR * FPS);
+import WARP from "../audio/warp.json"; // [time the scenes were built on, time in the current narration]
+export const FPS = 30, DUR = WARP[WARP.length - 1][1], FRAMES = Math.round(DUR * FPS);
 type V3 = [number, number, number];
 type Key = [number, V3, V3, number, number?]; // time, pos, look, fov, roll(deg)
 const cl = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -23,6 +24,9 @@ const amb = new THREE.HemisphereLight(0xffffff, 0x8878a8, 1), sun = new THREE.Di
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .03; const sc = sun.shadow.camera; sc.left = -9; sc.right = 9; sc.top = 9; sc.bottom = -9; sc.far = 40;
 scene.add(amb, sun, sun.target, spot, spot.target);
 lineMats[0].linewidth = (4.6 * W) / 1080; lineMats[1].linewidth = (3 * W) / 1080; lineMats.forEach((m) => m.resolution.set(W, H));
+
+/** narration time -> story time (piecewise linear between beats) */
+const storyTime = (t: number) => { let i = 1; while (i < WARP.length - 1 && t >= WARP[i][1]) i++; const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; return a0 + ((a1 - a0) * (t - b0)) / (b1 - b0); };
 
 // ------------ sets
 const SCH = school(), TH = theatre(), ST = street(), VOID = new THREE.Group();
@@ -263,7 +267,7 @@ const pass = (m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) => { 
 const HERO_IDS = ["hero", "heroB", "guy", "doc", "judge"];
 (window as any).FRAMES = FRAMES;
 (window as any).renderFrame = (f: number) => {
-  T = f / FPS; used.forEach((o) => (o.visible = false)); used.length = 0; [SCH.g, TH.g, ST.g, VOID].forEach((g) => (g.visible = false)); cards.forEach((c) => { c.m.visible = false; }); nb = nB = nP = nG = 0; spot.intensity = 0;
+  T = storyTime(f / FPS); used.forEach((o) => (o.visible = false)); used.length = 0; [SCH.g, TH.g, ST.g, VOID].forEach((g) => (g.visible = false)); cards.forEach((c) => { c.m.visible = false; }); nb = nB = nP = nG = 0; spot.intensity = 0;
   post = { dof: 0, focus: 0, vig: .22, sat: 1.1, flash: 0, red: 0, bloom: .5 };
   story(T); FACECAM.copy(cam.position); story(T); // second pass: cards face this frame's camera
   // focus on the leading character of the shot
