@@ -1,0 +1,4 @@
+node_modules/
+public/mix.wav
+out/
+__pycache__/
