@@ -1,0 +1,136 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: W,Inter Black,112,&H00FFFFFF,&H000D080B,&H80000000,0,1,11,3,5,40,40,0
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.06,0:00:00.39,W,{\pos(540,1490)}The most
+Dialogue: 0,0:00:00.39,0:00:01.02,W,{\pos(540,1490)}embarrassing
+Dialogue: 0,0:00:01.02,0:00:01.45,W,{\pos(540,1490)}T-shirt
+Dialogue: 0,0:00:01.45,0:00:02.31,W,{\pos(540,1490)}in science
+Dialogue: 0,0:00:02.31,0:00:02.76,W,{\pos(540,1490)}proved
+Dialogue: 0,0:00:02.76,0:00:03.42,W,{\pos(540,1490)}that nobody
+Dialogue: 0,0:00:03.42,0:00:03.87,W,{\pos(540,1490)}is looking
+Dialogue: 0,0:00:03.87,0:00:04.40,W,{\pos(540,1490)}at you
+Dialogue: 0,0:00:04.58,0:00:04.81,W,{\pos(540,1490)}It's the
+Dialogue: 0,0:00:04.81,0:00:05.04,W,{\pos(540,1490)}late
+Dialogue: 0,0:00:05.04,0:00:05.96,W,{\pos(540,1490)}nineties
+Dialogue: 0,0:00:05.96,0:00:06.09,W,{\pos(540,1490)}and
+Dialogue: 0,0:00:06.09,0:00:06.85,W,{\pos(540,1490)}psychologists
+Dialogue: 0,0:00:06.85,0:00:07.39,W,{\pos(540,1490)}at Cornell
+Dialogue: 0,0:00:07.39,0:00:07.68,W,{\pos(540,1490)}hand
+Dialogue: 0,0:00:07.68,0:00:08.17,W,{\pos(540,1490)}a student
+Dialogue: 0,0:00:08.17,0:00:08.57,W,{\pos(540,1490)}a shirt
+Dialogue: 0,0:00:08.57,0:00:08.83,W,{\pos(540,1490)}with
+Dialogue: 0,0:00:08.83,0:00:09.15,W,{\pos(540,1490)}Barry
+Dialogue: 0,0:00:09.15,0:00:09.68,W,{\pos(540,1490)}Manilow's
+Dialogue: 0,0:00:09.68,0:00:10.00,W,{\pos(540,1490)}giant
+Dialogue: 0,0:00:10.00,0:00:10.27,W,{\pos(540,1490)}face
+Dialogue: 0,0:00:10.27,0:00:10.71,W,{\pos(540,1490)}on it
+Dialogue: 0,0:00:10.71,0:00:11.00,W,{\pos(540,1490)}Then they
+Dialogue: 0,0:00:11.00,0:00:11.27,W,{\pos(540,1490)}send
+Dialogue: 0,0:00:11.27,0:00:11.64,W,{\pos(540,1490)}him into
+Dialogue: 0,0:00:11.64,0:00:12.05,W,{\pos(540,1490)}a room
+Dialogue: 0,0:00:12.05,0:00:12.34,W,{\pos(540,1490)}full of
+Dialogue: 0,0:00:12.34,0:00:13.15,W,{\pos(540,1490)}strangers
+Dialogue: 0,0:00:13.15,0:00:13.68,W,{\pos(540,1490)}He can feel
+Dialogue: 0,0:00:13.68,0:00:13.96,W,{\pos(540,1490)}every
+Dialogue: 0,0:00:13.96,0:00:14.43,W,{\pos(540,1490)}single
+Dialogue: 0,0:00:14.43,0:00:14.63,W,{\pos(540,1490)}eye
+Dialogue: 0,0:00:14.63,0:00:15.05,W,{\pos(540,1490)}burning
+Dialogue: 0,0:00:15.05,0:00:15.38,W,{\pos(540,1490)}a hole
+Dialogue: 0,0:00:15.38,0:00:15.62,W,{\pos(540,1490)}in that
+Dialogue: 0,0:00:15.62,0:00:16.19,W,{\pos(540,1490)}shirt
+Dialogue: 0,0:00:16.19,0:00:16.49,W,{\pos(540,1490)}A minute
+Dialogue: 0,0:00:16.49,0:00:16.85,W,{\pos(540,1490)}later
+Dialogue: 0,0:00:16.85,0:00:17.25,W,{\pos(540,1490)}they pull
+Dialogue: 0,0:00:17.25,0:00:17.54,W,{\pos(540,1490)}him out
+Dialogue: 0,0:00:17.54,0:00:18.29,W,{\pos(540,1490)}and ask
+Dialogue: 0,0:00:18.29,0:00:18.61,W,{\pos(540,1490)}how many
+Dialogue: 0,0:00:18.61,0:00:18.95,W,{\pos(540,1490)}people
+Dialogue: 0,0:00:18.95,0:00:19.70,W,{\pos(540,1490)}noticed?
+Dialogue: 0,0:00:19.70,0:00:19.93,W,{\pos(540,1490)}About
+Dialogue: 0,0:00:19.93,0:00:20.22,W,{\pos(540,1490)}half
+Dialogue: 0,0:00:20.22,0:00:21.04,W,{\pos(540,1490)}he says
+Dialogue: 0,0:00:21.04,0:00:21.20,W,{\pos(540,1490)}So the
+Dialogue: 0,0:00:21.20,0:00:21.77,W,{\pos(540,1490)}scientists
+Dialogue: 0,0:00:21.77,0:00:22.06,W,{\pos(540,1490)}go
+Dialogue: 0,0:00:22.06,0:00:22.46,W,{\pos(540,1490)}and ask
+Dialogue: 0,0:00:22.46,0:00:23.15,W,{\pos(540,1490)}the room
+Dialogue: 0,0:00:23.15,0:00:23.65,W,{\pos(540,1490)}Not half
+Dialogue: 0,0:00:23.65,0:00:23.86,W,{\pos(540,1490)}Not
+Dialogue: 0,0:00:23.86,0:00:24.07,W,{\pos(540,1490)}even
+Dialogue: 0,0:00:24.07,0:00:24.70,W,{\pos(540,1490)}close
+Dialogue: 0,0:00:24.70,0:00:25.00,W,{\pos(540,1490)}Fewer
+Dialogue: 0,0:00:25.00,0:00:25.36,W,{\pos(540,1490)}than one
+Dialogue: 0,0:00:25.36,0:00:26.09,W,{\pos(540,1490)}in four
+Dialogue: 0,0:00:26.25,0:00:26.77,W,{\pos(540,1490)}You see
+Dialogue: 0,0:00:26.77,0:00:27.30,W,{\pos(540,1490)}your brain
+Dialogue: 0,0:00:27.30,0:00:27.60,W,{\pos(540,1490)}points
+Dialogue: 0,0:00:27.60,0:00:28.12,W,{\pos(540,1490)}a spotlight
+Dialogue: 0,0:00:28.12,0:00:28.79,W,{\pos(540,1490)}at you
+Dialogue: 0,0:00:28.79,0:00:29.03,W,{\pos(540,1490)}because
+Dialogue: 0,0:00:29.03,0:00:29.24,W,{\pos(540,1490)}you're the
+Dialogue: 0,0:00:29.24,0:00:29.65,W,{\pos(540,1490)}star
+Dialogue: 0,0:00:29.65,0:00:30.31,W,{\pos(540,1490)}of everything
+Dialogue: 0,0:00:30.31,0:00:30.64,W,{\pos(540,1490)}that has
+Dialogue: 0,0:00:30.64,0:00:30.86,W,{\pos(540,1490)}ever
+Dialogue: 0,0:00:30.86,0:00:31.22,W,{\pos(540,1490)}happened
+Dialogue: 0,0:00:31.22,0:00:31.69,W,{\pos(540,1490)}to you
+Dialogue: 0,0:00:31.69,0:00:32.12,W,{\pos(540,1490)}The trouble
+Dialogue: 0,0:00:32.12,0:00:32.68,W,{\pos(540,1490)}is
+Dialogue: 0,0:00:32.68,0:00:33.23,W,{\pos(540,1490)}everybody
+Dialogue: 0,0:00:33.23,0:00:33.47,W,{\pos(540,1490)}else
+Dialogue: 0,0:00:33.47,0:00:34.00,W,{\pos(540,1490)}is standing
+Dialogue: 0,0:00:34.00,0:00:34.60,W,{\pos(540,1490)}in a spotlight
+Dialogue: 0,0:00:34.60,0:00:35.11,W,{\pos(540,1490)}too
+Dialogue: 0,0:00:35.37,0:00:35.62,W,{\pos(540,1490)}And from
+Dialogue: 0,0:00:35.62,0:00:36.07,W,{\pos(540,1490)}inside
+Dialogue: 0,0:00:36.07,0:00:36.69,W,{\pos(540,1490)}the light
+Dialogue: 0,0:00:36.69,0:00:37.10,W,{\pos(540,1490)}you can't
+Dialogue: 0,0:00:37.10,0:00:37.34,W,{\pos(540,1490)}see
+Dialogue: 0,0:00:37.34,0:00:37.76,W,{\pos(540,1490)}anyone
+Dialogue: 0,0:00:37.76,0:00:38.64,W,{\pos(540,1490)}but yourself
+Dialogue: 0,0:00:38.64,0:00:39.03,W,{\pos(540,1490)}So think
+Dialogue: 0,0:00:39.03,0:00:39.38,W,{\pos(540,1490)}of all
+Dialogue: 0,0:00:39.38,0:00:39.74,W,{\pos(540,1490)}the books
+Dialogue: 0,0:00:39.74,0:00:40.08,W,{\pos(540,1490)}nobody
+Dialogue: 0,0:00:40.08,0:00:40.63,W,{\pos(540,1490)}wrote
+Dialogue: 0,0:00:40.75,0:00:41.30,W,{\pos(540,1490)}the songs
+Dialogue: 0,0:00:41.30,0:00:41.63,W,{\pos(540,1490)}nobody
+Dialogue: 0,0:00:41.63,0:00:42.42,W,{\pos(540,1490)}sang
+Dialogue: 0,0:00:42.42,0:00:42.65,W,{\pos(540,1490)}all
+Dialogue: 0,0:00:42.65,0:00:43.21,W,{\pos(540,1490)}to impress
+Dialogue: 0,0:00:43.21,0:00:43.85,W,{\pos(540,1490)}an audience
+Dialogue: 0,0:00:43.85,0:00:44.24,W,{\pos(540,1490)}that never
+Dialogue: 0,0:00:44.24,0:00:44.54,W,{\pos(540,1490)}showed
+Dialogue: 0,0:00:44.54,0:00:44.95,W,{\pos(540,1490)}up
+Dialogue: 0,0:00:45.06,0:00:45.33,W,{\pos(540,1490)}Sure
+Dialogue: 0,0:00:45.33,0:00:45.66,W,{\pos(540,1490)}somebody
+Dialogue: 0,0:00:45.66,0:00:45.90,W,{\pos(540,1490)}might
+Dialogue: 0,0:00:45.90,0:00:46.18,W,{\pos(540,1490)}judge
+Dialogue: 0,0:00:46.18,0:00:46.39,W,{\pos(540,1490)}you at
+Dialogue: 0,0:00:46.39,0:00:46.61,W,{\pos(540,1490)}two
+Dialogue: 0,0:00:46.61,0:00:47.35,W,{\pos(540,1490)}o'clock
+Dialogue: 0,0:00:47.45,0:00:47.80,W,{\pos(540,1490)}By two
+Dialogue: 0,0:00:47.80,0:00:48.34,W,{\pos(540,1490)}fifteen
+Dialogue: 0,0:00:48.34,0:00:48.66,W,{\pos(540,1490)}they're
+Dialogue: 0,0:00:48.66,0:00:49.03,W,{\pos(540,1490)}thinking
+Dialogue: 0,0:00:49.03,0:00:49.30,W,{\pos(540,1490)}about
+Dialogue: 0,0:00:49.30,0:00:49.95,W,{\pos(540,1490)}dinner
+Dialogue: 0,0:00:49.95,0:00:50.22,W,{\pos(540,1490)}So go
+Dialogue: 0,0:00:50.22,0:00:50.64,W,{\pos(540,1490)}on
+Dialogue: 0,0:00:50.64,0:00:50.83,W,{\pos(540,1490)}Wear the
+Dialogue: 0,0:00:50.83,0:00:51.40,W,{\pos(540,1490)}shirt
+Dialogue: 0,0:00:51.60,0:00:51.84,W,{\pos(540,1490)}And that
+Dialogue: 0,0:00:51.84,0:00:52.06,W,{\pos(540,1490)}one
+Dialogue: 0,0:00:52.06,0:00:52.35,W,{\pos(540,1490)}guy
+Dialogue: 0,0:00:52.35,0:00:52.71,W,{\pos(540,1490)}who did
+Dialogue: 0,0:00:52.71,0:00:53.55,W,{\pos(540,1490)}notice?
+Dialogue: 0,0:00:53.55,0:00:53.87,W,{\pos(540,1490)}He's just
+Dialogue: 0,0:00:53.87,0:00:54.25,W,{\pos(540,1490)}praying
+Dialogue: 0,0:00:54.25,0:00:54.54,W,{\pos(540,1490)}you don't
+Dialogue: 0,0:00:54.54,0:00:54.86,W,{\pos(540,1490)}notice
+Dialogue: 0,0:00:54.86,0:00:55.50,W,{\pos(540,1490)}his

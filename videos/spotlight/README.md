@@ -10,6 +10,7 @@ It renders with plain three.js in headless Chromium instead of Remotion, so it r
 | `audio/tts.mjs` | Generates the narration lines |
 | `audio/voice.py` | Joins the per-line narration and finds word times (`words.json`) |
 | `audio/score.py` | Synthesised music, sound effects and the final mix |
+| `audio/captions.py` | Makes the word captions (`captions.ass`), burned in with ffmpeg's `ass` filter |
 | `render.mjs` | `node render.mjs still out/s 540 0,60,960` or `node render.mjs video out/video.mp4 1440 4` |
 
 Setup: `npm i`, Python with `numpy scipy pocketsphinx`, ffmpeg and Playwright's Chromium.
