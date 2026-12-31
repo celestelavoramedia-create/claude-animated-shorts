@@ -1,0 +1,16 @@
+# Nobody Is Looking at Your T-Shirt (56 s, vertical)
+A short built on this repo's cartoon look: same character pen and face library, own cast, sets and score.
+It renders with plain three.js in headless Chromium instead of Remotion, so it runs without a GPU.
+
+| File | What it is |
+|---|---|
+| `SCRIPT.md`, `audio/lines.json` | Facts, sources and narration |
+| `src/main.ts` | Story timeline, cameras, posing, post effects |
+| `src/cast.ts`, `src/world.ts` | Characters and sets |
+| `audio/tts.mjs` | Generates the narration lines |
+| `audio/voice.py` | Joins the per-line narration and finds word times (`words.json`) |
+| `audio/score.py` | Synthesised music, sound effects and the final mix |
+| `render.mjs` | `node render.mjs still out/s 540 0,60,960` or `node render.mjs video out/video.mp4 1440 4` |
+
+Setup: `npm i`, Python with `numpy scipy pocketsphinx`, ffmpeg and Playwright's Chromium.
+The narration is the Kokoro-82M voice `am_michael` (Apache-2.0) at speed 1.18, one 24 kHz float32 file per line.
