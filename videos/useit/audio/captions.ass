@@ -1,0 +1,98 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: W,Inter Black,112,&H00FFFFFF,&H000D080B,&H80000000,0,1,11,3,5,40,40,0
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.16,0:00:00.78,W,{\pos(540,1490)}Scientists
+Dialogue: 0,0:00:00.78,0:00:01.08,W,{\pos(540,1490)}taught a
+Dialogue: 0,0:00:01.08,0:00:01.46,W,{\pos(540,1490)}group of
+Dialogue: 0,0:00:01.46,0:00:02.31,W,{\pos(540,1490)}sixty-year-olds
+Dialogue: 0,0:00:02.31,0:00:03.21,W,{\pos(540,1490)}to juggle
+Dialogue: 0,0:00:03.21,0:00:03.61,W,{\pos(540,1490)}And parts
+Dialogue: 0,0:00:03.61,0:00:03.86,W,{\pos(540,1490)}of their
+Dialogue: 0,0:00:03.86,0:00:04.28,W,{\pos(540,1490)}brains
+Dialogue: 0,0:00:04.28,0:00:04.97,W,{\pos(540,1490)}grew
+Dialogue: 0,0:00:04.97,0:00:05.22,W,{\pos(540,1490)}Like
+Dialogue: 0,0:00:05.22,0:00:05.62,W,{\pos(540,1490)}actually
+Dialogue: 0,0:00:05.62,0:00:06.22,W,{\pos(540,1490)}grew
+Dialogue: 0,0:00:06.22,0:00:06.52,W,{\pos(540,1490)}You could
+Dialogue: 0,0:00:06.52,0:00:06.89,W,{\pos(540,1490)}see it
+Dialogue: 0,0:00:06.89,0:00:07.94,W,{\pos(540,1490)}on the scan
+Dialogue: 0,0:00:07.94,0:00:08.42,W,{\pos(540,1490)}Three months
+Dialogue: 0,0:00:08.42,0:00:08.89,W,{\pos(540,1490)}of dropping
+Dialogue: 0,0:00:08.89,0:00:09.39,W,{\pos(540,1490)}balls
+Dialogue: 0,0:00:09.39,0:00:09.72,W,{\pos(540,1490)}and there
+Dialogue: 0,0:00:09.72,0:00:10.57,W,{\pos(540,1490)}it was
+Dialogue: 0,0:00:10.57,0:00:11.52,W,{\pos(540,1490)}Growth
+Dialogue: 0,0:00:11.52,0:00:11.71,W,{\pos(540,1490)}Then
+Dialogue: 0,0:00:11.71,0:00:12.16,W,{\pos(540,1490)}they stopped
+Dialogue: 0,0:00:12.16,0:00:13.14,W,{\pos(540,1490)}practicing
+Dialogue: 0,0:00:13.14,0:00:13.52,W,{\pos(540,1490)}And three
+Dialogue: 0,0:00:13.52,0:00:13.79,W,{\pos(540,1490)}months
+Dialogue: 0,0:00:13.79,0:00:14.34,W,{\pos(540,1490)}later?
+Dialogue: 0,0:00:14.34,0:00:14.77,W,{\pos(540,1490)}The growth
+Dialogue: 0,0:00:14.77,0:00:15.79,W,{\pos(540,1490)}was gone
+Dialogue: 0,0:00:15.95,0:00:16.25,W,{\pos(540,1490)}Use
+Dialogue: 0,0:00:16.25,0:00:16.47,W,{\pos(540,1490)}it
+Dialogue: 0,0:00:16.47,0:00:16.95,W,{\pos(540,1490)}or lose
+Dialogue: 0,0:00:16.95,0:00:17.57,W,{\pos(540,1490)}it
+Dialogue: 0,0:00:17.78,0:00:18.26,W,{\pos(540,1490)}You see
+Dialogue: 0,0:00:18.26,0:00:18.83,W,{\pos(540,1490)}your brain
+Dialogue: 0,0:00:18.83,0:00:19.08,W,{\pos(540,1490)}is like
+Dialogue: 0,0:00:19.08,0:00:19.56,W,{\pos(540,1490)}a path
+Dialogue: 0,0:00:19.56,0:00:20.08,W,{\pos(540,1490)}through tall
+Dialogue: 0,0:00:20.08,0:00:21.03,W,{\pos(540,1490)}grass
+Dialogue: 0,0:00:21.03,0:00:21.33,W,{\pos(540,1490)}Walk
+Dialogue: 0,0:00:21.33,0:00:21.81,W,{\pos(540,1490)}it every
+Dialogue: 0,0:00:21.81,0:00:22.18,W,{\pos(540,1490)}day
+Dialogue: 0,0:00:22.18,0:00:22.68,W,{\pos(540,1490)}and it stays
+Dialogue: 0,0:00:22.68,0:00:23.53,W,{\pos(540,1490)}open
+Dialogue: 0,0:00:23.53,0:00:23.86,W,{\pos(540,1490)}Stop
+Dialogue: 0,0:00:23.86,0:00:24.48,W,{\pos(540,1490)}walking
+Dialogue: 0,0:00:24.48,0:00:25.06,W,{\pos(540,1490)}and the grass
+Dialogue: 0,0:00:25.06,0:00:25.38,W,{\pos(540,1490)}takes it
+Dialogue: 0,0:00:25.38,0:00:26.30,W,{\pos(540,1490)}back
+Dialogue: 0,0:00:26.30,0:00:26.62,W,{\pos(540,1490)}We think
+Dialogue: 0,0:00:26.62,0:00:27.07,W,{\pos(540,1490)}we stop
+Dialogue: 0,0:00:27.07,0:00:27.55,W,{\pos(540,1490)}learning
+Dialogue: 0,0:00:27.55,0:00:27.82,W,{\pos(540,1490)}because
+Dialogue: 0,0:00:27.82,0:00:28.14,W,{\pos(540,1490)}we get
+Dialogue: 0,0:00:28.14,0:00:28.99,W,{\pos(540,1490)}old
+Dialogue: 0,0:00:28.99,0:00:29.54,W,{\pos(540,1490)}But maybe
+Dialogue: 0,0:00:29.54,0:00:29.86,W,{\pos(540,1490)}we get
+Dialogue: 0,0:00:29.86,0:00:30.24,W,{\pos(540,1490)}old
+Dialogue: 0,0:00:30.24,0:00:30.54,W,{\pos(540,1490)}because
+Dialogue: 0,0:00:30.54,0:00:31.01,W,{\pos(540,1490)}we stop
+Dialogue: 0,0:00:31.01,0:00:31.89,W,{\pos(540,1490)}learning
+Dialogue: 0,0:00:32.05,0:00:32.43,W,{\pos(540,1490)}So go be
+Dialogue: 0,0:00:32.43,0:00:32.83,W,{\pos(540,1490)}terrible
+Dialogue: 0,0:00:32.83,0:00:33.78,W,{\pos(540,1490)}at something
+Dialogue: 0,0:00:33.78,0:00:34.03,W,{\pos(540,1490)}Drop
+Dialogue: 0,0:00:34.03,0:00:34.73,W,{\pos(540,1490)}the ball
+Dialogue: 0,0:00:34.73,0:00:34.95,W,{\pos(540,1490)}Play
+Dialogue: 0,0:00:34.95,0:00:35.38,W,{\pos(540,1490)}the wrong
+Dialogue: 0,0:00:35.38,0:00:35.95,W,{\pos(540,1490)}note
+Dialogue: 0,0:00:35.95,0:00:36.18,W,{\pos(540,1490)}Burn
+Dialogue: 0,0:00:36.18,0:00:37.46,W,{\pos(540,1490)}the pancakes
+Dialogue: 0,0:00:37.46,0:00:37.76,W,{\pos(540,1490)}You don't
+Dialogue: 0,0:00:37.76,0:00:38.01,W,{\pos(540,1490)}have to
+Dialogue: 0,0:00:38.01,0:00:38.31,W,{\pos(540,1490)}be good
+Dialogue: 0,0:00:38.31,0:00:38.91,W,{\pos(540,1490)}at it
+Dialogue: 0,0:00:38.91,0:00:39.24,W,{\pos(540,1490)}You just
+Dialogue: 0,0:00:39.24,0:00:39.54,W,{\pos(540,1490)}have to
+Dialogue: 0,0:00:39.54,0:00:40.61,W,{\pos(540,1490)}not quit
+Dialogue: 0,0:00:40.80,0:00:41.25,W,{\pos(540,1490)}And the man
+Dialogue: 0,0:00:41.25,0:00:41.52,W,{\pos(540,1490)}with the
+Dialogue: 0,0:00:41.52,0:00:41.95,W,{\pos(540,1490)}juggling
+Dialogue: 0,0:00:41.95,0:00:42.75,W,{\pos(540,1490)}balls?
+Dialogue: 0,0:00:42.75,0:00:43.17,W,{\pos(540,1490)}He still
+Dialogue: 0,0:00:43.17,0:00:43.52,W,{\pos(540,1490)}drops
+Dialogue: 0,0:00:43.52,0:00:44.07,W,{\pos(540,1490)}them
+Dialogue: 0,0:00:44.07,0:00:44.40,W,{\pos(540,1490)}He just
+Dialogue: 0,0:00:44.40,0:00:44.70,W,{\pos(540,1490)}keeps
+Dialogue: 0,0:00:44.70,0:00:44.95,W,{\pos(540,1490)}picking
+Dialogue: 0,0:00:44.95,0:00:45.35,W,{\pos(540,1490)}them back
+Dialogue: 0,0:00:45.35,0:00:46.05,W,{\pos(540,1490)}up

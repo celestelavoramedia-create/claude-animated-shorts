@@ -3,7 +3,7 @@
 import { Pen, INK, Expr, blobPts, headBlob, faceFront, faceSide, ellPts, rrect, curve, mul, thickAngle, taper } from "./toon";
 type P2 = [number, number];
 export type Look = { skin: string; hair: string; style: "short" | "spiky" | "bob" | "bun" | "curly" | "bald" | "long" | "cap" | "beanie"; top: string; pants?: string;
-  kind?: "tee" | "coat" | "trench" | "bean"; print?: boolean; glasses?: boolean; seed: number; moustache?: string };
+  kind?: "tee" | "coat" | "trench" | "bean"; print?: boolean; glasses?: boolean; seed: number; moustache?: string; tufts?: string };
 export type Pose = { expr?: Expr; lid?: number; look?: number; facing?: number; back?: boolean; side?: boolean; L?: [P2, P2]; R?: [P2, P2];
   walk?: number; open?: number; item?: "shirt" | "clip" | "book" | "sandwich" | "pencil" | "yoyo" | null; tilt?: number; sweat?: boolean; asleep?: boolean;
   sit?: 1 | 2; fried?: boolean; hold?: ("cup" | "popcorn" | "spoon" | "phone" | "pot")[] };
@@ -119,6 +119,7 @@ export const drawChar = (g: CanvasRenderingContext2D, o: Look, q: Pose) => {
   } else body(o.top);
   // head
   const hy = hc + (q.asleep ? 60 : 0);
+  if (o.tufts) for (const s of [-1, 1]) for (const [x, y, k] of [[1.0, .30, 30], [1.12, .05, 32], [1.02, -.20, 27]]) p.ell(cx + s * a * x, hy + b * y, k, k, o.tufts, 8);
   const hp = blobPts(cx, hy, H);
   p.shadedFill(hp, o.skin, mul(o.skin, [.93, .82, .84]), LIGHT, a); p.inkRing(hp, ow + 1, thickAngle(LIGHT));
   if (q.fried) { const z: P2[] = []; for (let i = 0; i <= 18; i++) { const t = Math.PI * (1.10 + (.80 * i) / 18), k = i % 2 ? 1.72 : 1.12; z.push([cx + a * k * Math.cos(t), hy + b * k * Math.sin(t)]); } p.poly(z, "#3a2a30", 9); for (const [x, y] of [[-.5, .3], [.55, .1], [.2, .62]] as P2[]) p.ell(cx + a * x, hy + b * y, 15, 10, "rgba(60,40,50,.45)", 0); } else hairTop(p, o, cx, hy, a, b, !!q.back);
