@@ -1,12 +1,15 @@
 """Original score + synthesized SFX, ducked under build/voice.wav. Reads build/words.json and build/info.json -> build/mix.wav"""
-import json,numpy as np,soundfile as sf
+import os,json,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve,resample_poly
-SR=48000; W=json.load(open("build/words.json")); I=json.load(open("build/info.json")); C=I["cut"]; D=I["D"]; N=int(D*SR); rs=np.random.RandomState(7)
-word=lambda l,n:[w for w in W["words"] if w["line"]==l][n]["s"]
+B=os.environ.get("BUILD","build"); SR=48000; W=json.load(open(B+"/words.json")); I=json.load(open(B+"/info.json")); C=I["cut"]; D=I["D"]; N=int(D*SR); rs=np.random.RandomState(7)
+ids={w["line"] for w in W["words"]}; short="sunset" not in ids; off=2.3 if short else 0
+def word(l,n):
+    a=[w for w in W["words"] if w["line"]==l]; return a[min(n,len(a)-1)]["s"] if a else -99
 f=lambda m:440*2**((m-69)/12)
 def filt(x,fc,k="low"): return sosfilt(butter(2,fc,k,fs=SR,output="sos"),x,axis=0)
 def put(b,x,t,g=1,pan=0):
     i=int(t*SR)
+    if t<-5:return
     if i<0: x=x[-i:];i=0
     n=min(len(x),len(b)-i)
     if n<=0:return
@@ -27,6 +30,7 @@ mus=np.zeros((N+SR*4,2)); fx=np.zeros((N+SR*4,2))
 # chords (MIDI), one per ~bar; sections follow the story
 Dm=[50,57,62,65];Bb=[46,58,62,65];Fm=[53,57,60,65];Cc=[48,55,60,64];Gm=[43,58,62,67];Am=[45,57,60,64];Dj=[50,57,62,66];G=[43,59,62,67];A=[45,57,61,64];Bm=[47,59,62,66];FsM=[42,57,61,66]
 def section(a,b,ch,step,arp,v,br=1300,bass=True,oct=12):
+    if b-a<.3:return
     n=max(1,round((b-a)/ (step*8)));L=(b-a)/n;st=L/8
     for i in range(n):
         c=ch[i%len(ch)];t0=a+i*L;put(mus,pad(c[1:],L,v,br),t0)
@@ -51,6 +55,7 @@ put(mus,pad([62,66,69,74],2.2,1.3,2200),D-2.2)
 for j,m in enumerate([38,50,57,62,66,69,74,78]):put(mus,piano(m,4,.75),D-2.2+j*.07,.9)
 # simple melody on the emotional turns
 for t0,ns in[(C["meet"],[(0,78,.7),(1.1,76,.7),(1.8,74,.8),(2.9,69,.8)]),(g,[(0,81,.9),(.7,78,.8),(1.4,74,.8)]),(C["sunset"],[(0,78,.8),(1.2,76,.7),(1.9,74,.8),(3.0,81,.8),(4.2,78,.8),(5.4,76,.7),(6.1,74,.8)])]:
+    if t0==C['meet'] and 'meet' not in ids:continue
     for dt,m,v in ns:put(mus,piano(m,3.5,v),t0+dt,1.0)
 # reverb
 ir=rs.randn(int(2.6*SR),2)*np.exp(-np.arange(int(2.6*SR))/SR*2.4)[:,None];ir=filt(filt(ir,4200),180,"high");ir/=np.sqrt((ir**2).sum(0))
@@ -70,8 +75,9 @@ def flap(t,g=.16):
     n=noise(.13);put(fx,filt(n,900)*np.sin(np.pi*np.linspace(0,1,len(n)))**2,t,g*2)
 def thump(t,g=.5):
     tt=np.arange(int(.3*SR))/SR;put(fx,np.sin(2*np.pi*(52*tt+3*np.exp(-tt*18)*-1))*np.exp(-tt*13)*np.minimum(1,tt*300),t,g)
-for i,s in enumerate(I["splash"]):splash(s["t"],[1.15,.9,.8,1.,.18][i])
+for i,s in enumerate(I["splash"]):splash(s["t"],([1.15,.18] if short else [1.15,.9,.8,1.,.18])[i])
 def under(a,b,r=9):
+    if a<0:return
     for t in np.arange(a,b,1/r):
         if rs.rand()<.75:bubble(t+rs.rand()*.1,.75)
 for a,b in[(.2,C["meet"]-.2),(C["breath"]+.2,C["leap"]),(C["fine1"],C["fine2"]),(C["fine3"],C["fade"])]:under(a,b)
@@ -83,21 +89,24 @@ chime(hit,[86,90,93,98]);[chime(word("fade",4)+i*.13,[m],.2) for i,m in enumerat
 for n,m in((7,74),(9,69),(9,62)):
     t=word("fade",n)+(.9 if m==62 else 0);chime(t,[m,m-1,m-3],.16,.09);whoosh(t,.6,.14,False)
 for t in np.arange(C["wrong"],C["need"]-.5,1.5):thump(t,.34)
-whoosh(C["need"]+.5,1.3,.3);whoosh(word("need",5)-.05,1.,.34,False);splash(word("need",5)+.42,.7);under(word("need",5)+.6,C["letgo"]-.1)
+if not short:whoosh(C["need"]+.5,1.3,.3);whoosh(word("need",5)-.05,1.,.34,False);splash(word("need",5)+.42,.7);under(word("need",5)+.6,C["letgo"]-.1)
+if not short:whoosh(C["meet"]-.4,.6,.25)
 whoosh(word("go",1)-.05,1.7,.2);whoosh(g-.8,.85,.4);chime(g+.1,[74,78,81,86,90,93],.26,.05);splash(g+.12,.35)
-chime(C["sunset"]+3.1,[86,90,93,98],.18);chime(word("end",6),[74,81,86],.15,.1);whoosh(C["meet"]-.4,.6,.25)
+chime(C["sunset"]+3.1-off,[86,90,93,98],.18);chime(word("end",6),[74,81,86],.15,.1)
 fx=rev(fx,.16)
 # ambience: sea + underwater rumble
 tt=np.arange(len(fx))/SR;sea=filt(filt(rs.randn(len(fx),2),1500),250,"high")*(.6+.4*np.sin(2*np.pi*tt/5.3))[:,None]*.05;rum=filt(rs.randn(len(fx),2),130)*.28
 uw=np.zeros(len(tt))
-for a,b in[(.15,C["meet"]-.1),(C["breath"]+.15,C["leap"]),(C["fine1"],C["fine2"]),(word("need",5)+.35,C["letgo"])]:uw[(tt>=a)&(tt<b)]=1
+for a,b in[(.15,C["meet"]-.1),(C["breath"]+.15,C["leap"]),(C["fine1"],C["fine2"]),(word("need",5)+.35,C["letgo"])]:
+    if a<0:continue
+    uw[(tt>=a)&(tt<b)]=1
 k=int(.12*SR);uw=np.convolve(uw,np.ones(k)/k,"same")[:,None]
 amb=sea*(1-uw)+rum*uw; mus=mus*(1-uw)+filt(mus,900)*uw*1.25
-vo,sr=sf.read("build/voice.wav");vo=resample_poly(vo,2,1);v=np.zeros(len(fx));v[:len(vo)]=vo[:len(v)]
+vo,sr=sf.read(B+"/voice.wav");vo=resample_poly(vo,2,1);v=np.zeros(len(fx));v[:len(vo)]=vo[:len(v)]
 v=filt(v,75,"high");env=np.sqrt(np.convolve(v**2,np.ones(4800)/4800,"same"));v=v/np.maximum(1,(np.maximum(env,1e-6)/.11)**.35)
 duck=np.convolve(np.clip(env/.05,0,1),np.hanning(14400)/np.hanning(14400).sum(),"same")
 rms=lambda x:np.sqrt((x**2).mean()); mus*=.085/rms(mus); v*=.115/rms(v[np.abs(v)>.01])
 m=mus*(1-.5*duck)[:,None]+fx*.62*(1-.3*duck)[:,None]+amb*.8+v[:,None]*1.35
 m=m[:N];m[-int(1.2*SR):]*=np.linspace(1,0,int(1.2*SR))[:,None]**.8
-m=np.tanh(m*1.1)/1.1;sf.write("build/mix.wav",m/np.abs(m).max()*.9,SR,subtype="PCM_24")
+m=np.tanh(m*1.1)/1.1;sf.write(B+"/mix.wav",m/np.abs(m).max()*.9,SR,subtype="PCM_24")
 print("voice/bed dB while speaking:",20*np.log10(rms((v*1.35)[:N][duck[:N]>.6])/rms((m-v[:N,None]*1.35)[duck[:N]>.6])))

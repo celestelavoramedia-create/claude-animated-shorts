@@ -103,7 +103,7 @@ window.draw=(t)=>{const s=scene1(t);X.globalAlpha=1;X.globalCompositeOperation='
  // short dissolve into the big time changes
  // bloom + vignette
  sx.filter='brightness(.92) contrast(1.9) blur(5px)';sx.drawImage(out,0,0,W/8,H/8);X.globalCompositeOperation='screen';X.globalAlpha=.2;X.drawImage(small,0,0,W,H);X.globalCompositeOperation='source-over';X.globalAlpha=1;X.fillStyle=vg;X.fillRect(0,0,W,H);
- for(const n of['meet','letgo','q']){const u=t-ST.cut[n];if(Math.abs(u)<.2){X.globalAlpha=(1-Math.abs(u)/.2)*(n=='meet'?.95:.7);X.fillStyle=n=='letgo'?'#241726':'#fff6e0';X.fillRect(0,0,W,H);X.globalAlpha=1}}
- captions(t);const cr=clamp((t-(ST.D-2.1))*2.5);if(cr>0){X.globalAlpha=cr;X.textAlign='center';X.lineJoin='round';X.lineWidth=10;X.strokeStyle='#1a1020';X.fillStyle='#fff';X.font='700 40px "Inter Display"';X.strokeText('Inspired by a piece by seizei',W/2,1470);X.fillText('Inspired by a piece by seizei',W/2,1470);X.textAlign='left';X.globalAlpha=1}};
+ for(const n of['meet','letgo',ST.short?'sunset':'q']){const u=t-ST.cut[n];if(Math.abs(u)<.2){X.globalAlpha=(1-Math.abs(u)/.2)*(n=='meet'?.95:.7);X.fillStyle=n=='letgo'?'#241726':'#fff6e0';X.fillRect(0,0,W,H);X.globalAlpha=1}}
+ captions(t);const cr=clamp((t-Math.max(ST.D-2.1,words.words.at(-1).e+.3))*2.5);if(cr>0){X.globalAlpha=cr;X.textAlign='center';X.lineJoin='round';X.lineWidth=10;X.strokeStyle='#1a1020';X.fillStyle='#fff';X.font='700 40px "Inter Display"';X.strokeText('Inspired by a piece by seizei',W/2,1470);X.fillText('Inspired by a piece by seizei',W/2,1470);X.textAlign='left';X.globalAlpha=1}};
 window.info={D:ST.D,cut:ST.cut,splash:ST.splash};window.ready=true;
 window.grab=async(i,fps)=>{window.draw(i/fps);const b=await new Promise(z=>out.toBlob(z,'image/jpeg',.95));await fetch('/frame/'+i,{method:'POST',body:b})};

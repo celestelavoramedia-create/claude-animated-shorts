@@ -1,5 +1,5 @@
-"""Narration + word timings. usage: voice.py <kokoro_dir> <zipformer_dir>  -> build/voice.wav, build/words.json"""
-import sys,json,re,difflib,numpy as np,soundfile as sf
+"""CUT=30 BUILD=build30 gives the 30 s version. Narration + word timings. usage: voice.py <kokoro_dir> <zipformer_dir>  -> build/voice.wav, build/words.json"""
+import os,sys,json,re,difflib,numpy as np,soundfile as sf
 from concurrent.futures import ThreadPoolExecutor
 from kokoro_onnx import Kokoro
 import sherpa_onnx
@@ -28,6 +28,21 @@ L=[
 ("sunset","But every sunset, right where the water touches the sky, look closely.",.9,.92),
 ("end","Some loves never get a home. They get a horizon.",2.6,.86),
 ]
+SHORT=[
+("hook","This bird is drowning. On purpose.",.25,.95),
+("why","Because the one it loves... lives down here.",.25,.96),
+("lower","Every day, the bird flew a little lower. And the fish swam a little higher.",.3,1.04),
+("fine1","I'm fine, said the bird.",.2,.96),
+("fine2","I'm fine, said the fish.",.25,.96),
+("fine3","Nobody was fine.",.4,.9),
+("fade","They gave up a song. Then a color. Until there was nothing left to love.",.35,1.0),
+("letgo","So they did the hardest thing love can ask.",.25,.97),
+("go","They let go.",.6,.86),
+("why2","Not because the love ran out. Because the air did.",.55,.96),
+("end","Some loves never get a home. They get a horizon.",1.2,.9),
+]
+if os.environ.get("CUT")=="30": L=SHORT
+B=os.environ.get("BUILD","build"); os.makedirs(B,exist_ok=True)
 k=Kokoro(K+"/kokoro-v1.0.onnx",K+"/voices-v1.0.bin")
 def syn(l):
     a,sr=k.create(l[1],voice="af_heart",speed=l[3],lang="en-us")
@@ -56,5 +71,5 @@ for (i,txt,p,_),a in zip(L,au):
         words.append(dict(w=w,s=round(t+st[j],3),e=round(t+min(e,st[j]+.9),3),line=i))
     lines.append(dict(id=i,s=round(t,3),e=round(t+D,3))); print(f"{t:6.2f} {D:5.2f} {i:7} heard: {s.result.text}  miss={miss}")
     out+=[a,np.zeros(int(p*sr))]; t+=(len(a)+int(p*sr))/sr
-v=np.concatenate(out); sf.write("build/voice.wav",v/np.abs(v).max()*.85,sr)
-json.dump(dict(duration=round(t,3),words=words,lines=lines),open("build/words.json","w"),indent=0); print("total",t)
+v=np.concatenate(out); sf.write(B+"/voice.wav",v/np.abs(v).max()*.85,sr)
+json.dump(dict(duration=round(t,3),words=words,lines=lines),open(B+"/words.json","w"),indent=0); print("total",t)

@@ -11,3 +11,5 @@ Build (needs Playwright, ffmpeg, `three@0.170`, Python with kokoro-onnx, sherpa-
 3. `python sound.py && sh finish.sh`
 
 If the script changes, rerun all three steps.
+
+30 s version: run the same steps with `CUT=30 BUILD=build30 OUT=bird-and-fish-30s` set (shorter script, `SHORT` in `voice.py`).

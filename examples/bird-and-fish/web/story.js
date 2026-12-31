@@ -6,14 +6,17 @@ export const key=(t,ks)=>{if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length
 const S=Math.sin,osc=(t,f,p=0)=>S(t*f*6.283+p);
 export function makeStory(W){
   const L=Object.fromEntries(W.lines.map(l=>[l.id,l]));
-  const w=(id,n)=>W.words.filter(x=>x.line==id)[n].s;      // start time of nth word of a line
-  const D=W.duration, cut={hook:0,why:L.why.s-.12,meet:L.meet.s-.2,look:L.look.s-.1,lower:L.lower.s-.12,breath:L.breath.s-.1,leap:L.leap.s-.1,
-    fine1:L.fine1.s-.1,fine2:L.fine2.s-.12,fine3:L.fine3.s-.1,fade:L.fade.s-.15,wrong:L.wrong.s-.1,need:L.need.s-.1,letgo:L.letgo.s-.2,why2:L.why2.s-.1,q:L.q.s-.25,maybe:L.maybe.s-.05,sunset:L.sunset.s-.15};
-  const names=Object.keys(cut);
+  const short=!L.sunset,off=short?2.3:0;
+  const w=(id,n)=>{const a=W.words.filter(x=>x.line==id);return a.length?a[Math.min(n,a.length-1)].s:-99};      // start time of nth word of a line
+  const D=W.duration,lead={hook:9,why:.12,meet:.2,look:.1,lower:.12,breath:.1,leap:.1,fine1:.1,fine2:.12,fine3:.1,fade:.15,wrong:.1,need:.1,letgo:.2,why2:.1,q:.25,maybe:.05,sunset:.15};
+  // a line that is not in this cut gets the time of the next shot and is never shown
+  const cut={},ids=Object.keys(lead),has=k=>k=='sunset'||!!L[k];let nx=D;
+  for(const k of [...ids].reverse()){if(has(k))nx=Math.max(0,(L[k]||L.end).s-(k=='sunset'&&short?.3:lead[k]));cut[k]=nx}
+  const names=ids.filter(has);
   const splash=[],drip=[];
   const lp=[cut.leap+.25,cut.leap+2.2];
   const skim=cut.sunset+2.6;
-  splash.push({t:0,x:0,y:0,n:46,v:7},{t:cut.breath+.15,x:-.9,y:0,n:36,v:6},{t:lp[0],x:-1.6,y:0,n:36,v:6},{t:lp[1],x:1.25,y:0,n:40,v:6},{t:w('letgo',4)+.2,x:0,y:0,n:6,v:1.5});
+  splash.push({t:0,x:0,y:0,n:46,v:7});if(!short)splash.push({t:cut.breath+.15,x:-.9,y:0,n:36,v:6},{t:lp[0],x:-1.6,y:0,n:36,v:6},{t:lp[1],x:1.25,y:0,n:40,v:6});splash.push({t:w('letgo',4)+.2,x:0,y:0,n:6,v:1.5});
   const shots={
    hook(t){const y=key(t,[[-.25,.6],[.7,-3.4],[2.9,-5.4]]);const on=w('hook',4);
      return{cam:{x:.1,y:y+.15+key(t,[[0,1],[.8,0]]),z:key(t,[[0,8.6],[.9,5.6],[on-.05,5.2],[on+.35,3.9],[2.9,3.6]]),roll:key(t,[[0,-.12],[1,.05],[on+.3,-.03]])},
@@ -58,10 +61,10 @@ export function makeStory(W){
       fish:{x:.55,y:-2.03+.1*k,rot:-.1,flip:1,c1:c,c2:c,c3:c,mouth:k>.4?'smile':'flat',happy:k>.75,gx:.4,gy:.2,lid:.2*(1-k)},env:{sunset:1-k*.55,sat:.85+.15*k},burst:g+.15}},
    q(t){const u=t-cut.q;return{cam:{x:0,y:.35,z:15-u*.5},bird:{x:key(u,[[0,-1.6],[4,1.2]]),y:4.0+.2*osc(t,.35),rot:.05,wing:osc(t,1.6),gx:.5,gy:.5,mouth:'smile',lid:.1},fish:{x:key(u,[[0,1.6],[4,-1.2]]),y:-2.5+.15*osc(t,.4),rot:0,flip:1,gx:.5,gy:-.5,mouth:'smile',lid:.1},env:{sunset:.25}}},
    maybe(t){const u=t-cut.maybe;return{cam:{x:0,y:.4,z:13-u*.6},env:{sunset:.45+.25*u}}},
-   sunset(t){const u=t-cut.sunset,e=L.end.s-cut.sunset,x=u*1.5,m=ramp(u,.5,3.1);const far=ramp(t,L.end.s+1.2,D-.3);
-      const dip=.10*osc(t,.55);return{cam:{x:x+.1,y:lerp(key(u,[[0,1.6],[3,.05]]),.9,far),z:key(u,[[0,13],[3.2,6.2],[e+1.2,5.8],[D-cut.sunset,12.5]]),roll:.02*osc(t,.12)},
+   sunset(t){const u=t-cut.sunset+off,e=L.end.s-cut.sunset+off,x=u*1.5,m=ramp(u,.5,3.1);const far=ramp(t,L.end.s+1.2,D-.3);
+      const dip=.10*osc(t,.55);return{cam:{x:x+.1,y:lerp(key(u,[[0,1.6],[3,.05]]),.9,far),z:key(u,[[0,13],[3.2,6.2],[e+1.2,5.8],[D-cut.sunset+off,12.5]]),roll:.02*osc(t,.12)},
       bird:{x:x-lerp(3.6,.38,m),y:lerp(4.4,1.02,m)+dip,rot:-.12-.25*m+.05*osc(t,.55),wing:lerp(osc(t,2),.35+.4*osc(t,1.1),m),gx:.3,gy:.8,mouth:'smile',puff:m,happy:t>w('end',6)&&t<w('end',6)+1.1},
-      fish:{x:x+lerp(3.2,.42,m),y:lerp(-4.2,-1.02,m)-dip,rot:.12+.22*m,flip:0,gx:-.35,gy:-.8,swim:8,wing:.6,mouth:'smile',puff:m,happy:t>w('end',6)&&t<w('end',6)+1.1},env:{sunset:1},wake:m,spark:t>cut.sunset+3.1&&t<cut.sunset+4.3?cut.sunset+3.1:0}},
+      fish:{x:x+lerp(3.2,.42,m),y:lerp(-4.2,-1.02,m)-dip,rot:.12+.22*m,flip:0,gx:-.35,gy:-.8,swim:8,wing:.6,mouth:'smile',puff:m,happy:t>w('end',6)&&t<w('end',6)+1.1},env:{sunset:1},wake:m,spark:t>cut.sunset+3.1-off&&t<cut.sunset+4.3-off?cut.sunset+3.1-off:0}},
   };
-  return{D,cut,names,splash,at(t){let n=names[0];for(const k of names)if(t>=cut[k])n=k;return{name:n,t0:cut[n],...shots[n](t)}}};
+  return{D,cut,short,names,splash,at(t){let n=names[0];for(const k of names)if(t>=cut[k])n=k;return{name:n,t0:cut[n],...shots[n](t)}}};
 }
