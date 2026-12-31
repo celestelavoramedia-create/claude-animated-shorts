@@ -1,8 +1,8 @@
 // node render.mjs still <outDir> <w> f1,f2,..   |   node render.mjs video <out.mp4> <w> [workers] [from] [to]
 import { spawn, execFileSync } from "child_process"; import fs from "fs"; import path from "path"; import { createRequire } from "module";
 const require = createRequire(import.meta.url); const { chromium } = require("playwright");
-const [mode, out, w, a, from, to] = process.argv.slice(2), dir = path.dirname(new URL(import.meta.url).pathname);
-execFileSync(path.join(dir, "node_modules/.bin/esbuild"), [path.join(dir, "src/main.ts"), "--bundle", "--outfile=" + path.join(dir, "build/main.js"), "--log-level=warning"], { stdio: "inherit" });
+const [mode, out, w, a, from, to] = process.argv.slice(2), eng = path.dirname(new URL(import.meta.url).pathname), dir = process.cwd(); // run from a film's folder: node ../spotlight/render.mjs ...
+execFileSync(path.join(eng, "node_modules/.bin/esbuild"), [path.join(dir, "src/main.ts"), "--bundle", "--outfile=" + path.join(dir, "build/main.js"), "--log-level=warning"], { stdio: "inherit", env: { ...process.env, NODE_PATH: path.join(eng, "node_modules") } });
 fs.writeFileSync(path.join(dir, "build/index.html"), "<!doctype html><body><script src=main.js></script>");
 const open = async () => { const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"] }); const p = await b.newPage(); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => m.type() === "error" && console.log(m.text().slice(0, 600))); await p.goto(`file://${dir}/build/index.html?w=${w}`); await p.waitForFunction("window.ready", null, { timeout: 60000 }); return [b, p]; };
 if (mode === "still") {

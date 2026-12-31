@@ -5,7 +5,8 @@ type P2 = [number, number];
 export type Look = { skin: string; hair: string; style: "short" | "spiky" | "bob" | "bun" | "curly" | "bald" | "long" | "cap" | "beanie"; top: string; pants?: string;
   kind?: "tee" | "coat" | "trench" | "bean"; print?: boolean; glasses?: boolean; seed: number; moustache?: string };
 export type Pose = { expr?: Expr; lid?: number; look?: number; facing?: number; back?: boolean; side?: boolean; L?: [P2, P2]; R?: [P2, P2];
-  walk?: number; open?: number; item?: "shirt" | "clip" | "book" | "sandwich" | "pencil" | "yoyo" | null; tilt?: number; sweat?: boolean; asleep?: boolean };
+  walk?: number; open?: number; item?: "shirt" | "clip" | "book" | "sandwich" | "pencil" | "yoyo" | null; tilt?: number; sweat?: boolean; asleep?: boolean;
+  sit?: 1 | 2; fried?: boolean; hold?: ("cup" | "popcorn" | "spoon" | "phone" | "pot")[] };
 
 export const HERO: Look = { skin: "#ffe2c2", hair: "#7a4524", style: "spiky", top: "#e23d86", kind: "tee", print: true, pants: "#3f5f9e", seed: 3 };
 export const HERO_PLAIN: Look = { ...HERO, top: "#79b7a4", print: false };
@@ -88,8 +89,9 @@ export const drawChar = (g: CanvasRenderingContext2D, o: Look, q: Pose) => {
       p.stroke(curve(S, e, h), 13); p.dot(h[0], h[1], 14);
     }
   };
-  // legs
-  for (const s of [-1, 1]) {
+  // legs (sit 1 = on a chair, seen from the front; 2 = cross-legged on the ground)
+  if (q.sit === 2) for (const s of [-1, 1]) { p.stroke(curve([cx + s * 40, 750], [cx + s * 150, 790], [cx - s * 20, 822]), 34, INK); p.stroke(curve([cx + s * 40, 750], [cx + s * 150, 790], [cx - s * 20, 822]), 22, o.pants || "#444"); p.ell(cx - s * 44, 822, 30, 15, "#f4f1ea", 8); }
+  else for (const s of [-1, 1]) {
     const sx = w === undefined ? 0 : (q.side ? swing * s * 72 : 0), lift = w === undefined ? 0 : Math.max(0, Math.cos(w * Math.PI * 2) * s) * (q.side ? 26 : 34);
     const x = cx + s * (q.side ? 14 : 38);
     p.stroke(curve([x, hip - 20], [x + sx * .45 + (q.side ? lift * .6 : 0), 860 - lift * .5], [x + sx, 958 - lift]), 24, INK); p.stroke(curve([x, hip - 20], [x + sx * .45 + (q.side ? lift * .6 : 0), 860 - lift * .5], [x + sx, 940 - lift]), 13, o.pants || "#444");
@@ -119,7 +121,7 @@ export const drawChar = (g: CanvasRenderingContext2D, o: Look, q: Pose) => {
   const hy = hc + (q.asleep ? 60 : 0);
   const hp = blobPts(cx, hy, H);
   p.shadedFill(hp, o.skin, mul(o.skin, [.93, .82, .84]), LIGHT, a); p.inkRing(hp, ow + 1, thickAngle(LIGHT));
-  hairTop(p, o, cx, hy, a, b, !!q.back);
+  if (q.fried) { const z: P2[] = []; for (let i = 0; i <= 18; i++) { const t = Math.PI * (1.10 + (.80 * i) / 18), k = i % 2 ? 1.72 : 1.12; z.push([cx + a * k * Math.cos(t), hy + b * k * Math.sin(t)]); } p.poly(z, "#3a2a30", 9); for (const [x, y] of [[-.5, .3], [.55, .1], [.2, .62]] as P2[]) p.ell(cx + a * x, hy + b * y, 15, 10, "rgba(60,40,50,.45)", 0); } else hairTop(p, o, cx, hy, a, b, !!q.back);
   if (!q.back) {
     const W = 2 * a, u = W / 100;
     const f0 = q.asleep ? "smile_closed" : q.expr || "neutral";
@@ -136,6 +138,13 @@ export const drawChar = (g: CanvasRenderingContext2D, o: Look, q: Pose) => {
   if (q.item === "sandwich") { p.poly([[230, 560], [370, 560], [300, 480]], "#f0cf92", 9); p.stroke([[232, 562], [260, 576], [285, 562], [312, 576], [340, 562], [368, 574]], 12, "#58a05a"); }
   if (q.item === "yoyo") { p.stroke([[q.R![1][0], q.R![1][1]], [q.R![1][0], q.R![1][1] + 90]], 4); p.ell(q.R![1][0], q.R![1][1] + 104, 24, 24, "#3b86c9", 8); }
   arms(true);
+  const H0 = (s: number): P2 => (s < 0 ? (q.L ? q.L[1] : [230, 700]) : (q.R ? q.R[1] : [370, 700]));
+  for (const h of q.hold || []) {
+    if (h === "cup") { const [x, y] = H0(1); p.arc(x + 34, y - 26, 20, 20, -90, 90, 9); p.poly([[x - 34, y - 58], [x + 34, y - 58], [x + 26, y + 10], [x - 26, y + 10]], "#ffd23f", 8); p.ell(x, y - 58, 34, 9, "#8a4b2e", 7); p.dot(x - 30, y - 14, 13); }
+    if (h === "popcorn") { const [x, y] = [300, 660]; for (let i = 0; i < 9; i++) p.ell(x - 60 + (i % 5) * 30 + (i > 4 ? 15 : 0), y - 62 - (i > 4 ? 22 : 0), 21, 19, "#fff3c4", 6); p.poly([[x - 78, y - 58], [x + 78, y - 58], [x + 56, y + 70], [x - 56, y + 70]], "#fff", 9); for (const j of [-1, 0, 1]) p.poly([[x + j * 48 - 11, y - 54], [x + j * 48 + 11, y - 54], [x + j * 35 + 8, y + 66], [x + j * 35 - 8, y + 66]], "#d8353f", 0); p.dot(x - 66, y + 6, 14); p.dot(x + 66, y + 6, 14); }
+    if (h === "spoon") { const [x, y] = H0(1); p.stroke([[x, y + 34], [x - 6, y - 62]], 9, "#8d949c"); p.ell(x - 8, y - 82, 17, 25, "#d5dae2", 6); p.ell(x - 8, y - 96, 20, 15, "#ffd9e4", 6); p.dot(x, y, 14); }
+    if (h === "phone") { const [x, y] = [300, 670]; p.poly([[x - 32, y - 50], [x + 32, y - 50], [x + 32, y + 50], [x - 32, y + 50]], "#39405c", 8); p.dot(x - 40, y + 14, 14); p.dot(x + 40, y + 14, 14); }
+  }
   if (q.item === "shirt") { const l = q.L![1], r = q.R![1], x = (l[0] + r[0]) / 2, y = Math.min(l[1], r[1]); tee(p, x, y - 10, y + 250, 118, "#e23d86", true); p.dot(l[0], l[1], 14); p.dot(r[0], r[1], 14); }
   g.restore();
 };

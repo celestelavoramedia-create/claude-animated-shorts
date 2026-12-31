@@ -1,0 +1,122 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: W,Inter Black,112,&H00FFFFFF,&H000D080B,&H80000000,0,1,11,3,5,40,40,0
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.17,0:00:00.84,W,{\pos(540,1490)}Scientists
+Dialogue: 0,0:00:00.84,0:00:01.12,W,{\pos(540,1490)}left
+Dialogue: 0,0:00:01.12,0:00:01.74,W,{\pos(540,1490)}men alone
+Dialogue: 0,0:00:01.74,0:00:02.19,W,{\pos(540,1490)}in a room
+Dialogue: 0,0:00:02.19,0:00:03.19,W,{\pos(540,1490)}with nothing
+Dialogue: 0,0:00:03.19,0:00:03.77,W,{\pos(540,1490)}but a button
+Dialogue: 0,0:00:03.77,0:00:04.17,W,{\pos(540,1490)}that gives
+Dialogue: 0,0:00:04.17,0:00:04.42,W,{\pos(540,1490)}you an
+Dialogue: 0,0:00:04.42,0:00:04.97,W,{\pos(540,1490)}electric
+Dialogue: 0,0:00:04.97,0:00:05.60,W,{\pos(540,1490)}shock
+Dialogue: 0,0:00:05.60,0:00:05.95,W,{\pos(540,1490)}Two
+Dialogue: 0,0:00:05.95,0:00:06.17,W,{\pos(540,1490)}out
+Dialogue: 0,0:00:06.17,0:00:06.50,W,{\pos(540,1490)}of three
+Dialogue: 0,0:00:06.50,0:00:06.85,W,{\pos(540,1490)}pressed
+Dialogue: 0,0:00:06.85,0:00:07.47,W,{\pos(540,1490)}it
+Dialogue: 0,0:00:07.76,0:00:08.21,W,{\pos(540,1490)}They only
+Dialogue: 0,0:00:08.21,0:00:08.48,W,{\pos(540,1490)}had to
+Dialogue: 0,0:00:08.48,0:00:08.81,W,{\pos(540,1490)}sit there
+Dialogue: 0,0:00:08.81,0:00:09.23,W,{\pos(540,1490)}for fifteen
+Dialogue: 0,0:00:09.23,0:00:10.16,W,{\pos(540,1490)}minutes
+Dialogue: 0,0:00:10.16,0:00:11.01,W,{\pos(540,1490)}No phone
+Dialogue: 0,0:00:11.01,0:00:11.76,W,{\pos(540,1490)}No music
+Dialogue: 0,0:00:11.76,0:00:12.13,W,{\pos(540,1490)}Just their
+Dialogue: 0,0:00:12.13,0:00:13.12,W,{\pos(540,1490)}own thoughts
+Dialogue: 0,0:00:13.12,0:00:13.95,W,{\pos(540,1490)}And somehow
+Dialogue: 0,0:00:13.95,0:00:14.25,W,{\pos(540,1490)}pain
+Dialogue: 0,0:00:14.25,0:00:14.70,W,{\pos(540,1490)}was better
+Dialogue: 0,0:00:14.70,0:00:15.71,W,{\pos(540,1490)}company
+Dialogue: 0,0:00:15.71,0:00:16.21,W,{\pos(540,1490)}We're so
+Dialogue: 0,0:00:16.21,0:00:16.51,W,{\pos(540,1490)}scared
+Dialogue: 0,0:00:16.51,0:00:16.84,W,{\pos(540,1490)}of being
+Dialogue: 0,0:00:16.84,0:00:17.24,W,{\pos(540,1490)}alone
+Dialogue: 0,0:00:17.24,0:00:17.51,W,{\pos(540,1490)}that we
+Dialogue: 0,0:00:17.51,0:00:17.84,W,{\pos(540,1490)}skip the
+Dialogue: 0,0:00:17.84,0:00:18.64,W,{\pos(540,1490)}movie
+Dialogue: 0,0:00:18.64,0:00:18.91,W,{\pos(540,1490)}skip
+Dialogue: 0,0:00:18.91,0:00:19.49,W,{\pos(540,1490)}the trip
+Dialogue: 0,0:00:19.49,0:00:19.89,W,{\pos(540,1490)}and skip
+Dialogue: 0,0:00:19.89,0:00:20.49,W,{\pos(540,1490)}the dinner
+Dialogue: 0,0:00:20.49,0:00:20.99,W,{\pos(540,1490)}if nobody
+Dialogue: 0,0:00:20.99,0:00:21.34,W,{\pos(540,1490)}can come
+Dialogue: 0,0:00:21.34,0:00:22.28,W,{\pos(540,1490)}with us
+Dialogue: 0,0:00:22.28,0:00:23.08,W,{\pos(540,1490)}So researchers
+Dialogue: 0,0:00:23.08,0:00:23.63,W,{\pos(540,1490)}sent people
+Dialogue: 0,0:00:23.63,0:00:23.90,W,{\pos(540,1490)}through an
+Dialogue: 0,0:00:23.90,0:00:25.05,W,{\pos(540,1490)}art gallery
+Dialogue: 0,0:00:25.05,0:00:25.38,W,{\pos(540,1490)}Some with
+Dialogue: 0,0:00:25.38,0:00:26.08,W,{\pos(540,1490)}a friend
+Dialogue: 0,0:00:26.08,0:00:26.40,W,{\pos(540,1490)}and some
+Dialogue: 0,0:00:26.40,0:00:27.36,W,{\pos(540,1490)}all alone
+Dialogue: 0,0:00:27.36,0:00:27.89,W,{\pos(540,1490)}The solo
+Dialogue: 0,0:00:27.89,0:00:28.19,W,{\pos(540,1490)}ones
+Dialogue: 0,0:00:28.19,0:00:28.71,W,{\pos(540,1490)}expected
+Dialogue: 0,0:00:28.71,0:00:29.55,W,{\pos(540,1490)}less fun
+Dialogue: 0,0:00:29.55,0:00:29.83,W,{\pos(540,1490)}They were
+Dialogue: 0,0:00:29.83,0:00:30.43,W,{\pos(540,1490)}wrong
+Dialogue: 0,0:00:30.43,0:00:30.95,W,{\pos(540,1490)}They enjoyed
+Dialogue: 0,0:00:30.95,0:00:31.28,W,{\pos(540,1490)}it just
+Dialogue: 0,0:00:31.28,0:00:32.32,W,{\pos(540,1490)}as much
+Dialogue: 0,0:00:32.32,0:00:32.95,W,{\pos(540,1490)}You see
+Dialogue: 0,0:00:32.95,0:00:33.27,W,{\pos(540,1490)}alone
+Dialogue: 0,0:00:33.27,0:00:33.80,W,{\pos(540,1490)}and lonely
+Dialogue: 0,0:00:33.80,0:00:34.09,W,{\pos(540,1490)}are not
+Dialogue: 0,0:00:34.09,0:00:34.47,W,{\pos(540,1490)}the same
+Dialogue: 0,0:00:34.47,0:00:35.13,W,{\pos(540,1490)}thing
+Dialogue: 0,0:00:35.13,0:00:35.51,W,{\pos(540,1490)}Lonely
+Dialogue: 0,0:00:35.51,0:00:36.08,W,{\pos(540,1490)}is staring
+Dialogue: 0,0:00:36.08,0:00:36.63,W,{\pos(540,1490)}at an empty
+Dialogue: 0,0:00:36.63,0:00:37.33,W,{\pos(540,1490)}chair
+Dialogue: 0,0:00:37.33,0:00:37.73,W,{\pos(540,1490)}Alone
+Dialogue: 0,0:00:37.73,0:00:38.16,W,{\pos(540,1490)}is pulling
+Dialogue: 0,0:00:38.16,0:00:39.25,W,{\pos(540,1490)}up your own
+Dialogue: 0,0:00:39.25,0:00:39.52,W,{\pos(540,1490)}And when
+Dialogue: 0,0:00:39.52,0:00:39.90,W,{\pos(540,1490)}people
+Dialogue: 0,0:00:39.90,0:00:40.25,W,{\pos(540,1490)}choose
+Dialogue: 0,0:00:40.25,0:00:40.62,W,{\pos(540,1490)}fifteen
+Dialogue: 0,0:00:40.62,0:00:40.97,W,{\pos(540,1490)}quiet
+Dialogue: 0,0:00:40.97,0:00:41.30,W,{\pos(540,1490)}minutes
+Dialogue: 0,0:00:41.30,0:00:42.27,W,{\pos(540,1490)}to themselves
+Dialogue: 0,0:00:42.27,0:00:42.62,W,{\pos(540,1490)}they come
+Dialogue: 0,0:00:42.62,0:00:43.67,W,{\pos(540,1490)}out calmer
+Dialogue: 0,0:00:43.84,0:00:44.24,W,{\pos(540,1490)}So take
+Dialogue: 0,0:00:44.24,0:00:44.66,W,{\pos(540,1490)}yourself
+Dialogue: 0,0:00:44.66,0:00:45.59,W,{\pos(540,1490)}to the movie
+Dialogue: 0,0:00:45.59,0:00:46.21,W,{\pos(540,1490)}Get the giant
+Dialogue: 0,0:00:46.21,0:00:47.04,W,{\pos(540,1490)}dessert
+Dialogue: 0,0:00:47.04,0:00:47.51,W,{\pos(540,1490)}Nobody's
+Dialogue: 0,0:00:47.51,0:00:47.76,W,{\pos(540,1490)}going to
+Dialogue: 0,0:00:47.76,0:00:48.04,W,{\pos(540,1490)}steal
+Dialogue: 0,0:00:48.04,0:00:48.95,W,{\pos(540,1490)}a bite
+Dialogue: 0,0:00:48.95,0:00:49.20,W,{\pos(540,1490)}This
+Dialogue: 0,0:00:49.20,0:00:49.43,W,{\pos(540,1490)}isn't
+Dialogue: 0,0:00:49.43,0:00:49.68,W,{\pos(540,1490)}about
+Dialogue: 0,0:00:49.68,0:00:50.05,W,{\pos(540,1490)}pushing
+Dialogue: 0,0:00:50.05,0:00:50.38,W,{\pos(540,1490)}people
+Dialogue: 0,0:00:50.38,0:00:51.23,W,{\pos(540,1490)}away
+Dialogue: 0,0:00:51.23,0:00:51.70,W,{\pos(540,1490)}It's about
+Dialogue: 0,0:00:51.70,0:00:51.98,W,{\pos(540,1490)}filling
+Dialogue: 0,0:00:51.98,0:00:52.33,W,{\pos(540,1490)}your own
+Dialogue: 0,0:00:52.33,0:00:52.85,W,{\pos(540,1490)}cup
+Dialogue: 0,0:00:52.85,0:00:53.38,W,{\pos(540,1490)}so nobody
+Dialogue: 0,0:00:53.38,0:00:53.78,W,{\pos(540,1490)}else has
+Dialogue: 0,0:00:53.78,0:00:54.20,W,{\pos(540,1490)}to carry
+Dialogue: 0,0:00:54.20,0:00:54.90,W,{\pos(540,1490)}it
+Dialogue: 0,0:00:54.90,0:00:55.34,W,{\pos(540,1490)}And the next
+Dialogue: 0,0:00:55.34,0:00:55.72,W,{\pos(540,1490)}time you're
+Dialogue: 0,0:00:55.72,0:00:56.09,W,{\pos(540,1490)}alone
+Dialogue: 0,0:00:56.09,0:00:56.47,W,{\pos(540,1490)}in a room
+Dialogue: 0,0:00:56.47,0:00:56.77,W,{\pos(540,1490)}with that
+Dialogue: 0,0:00:56.77,0:00:57.52,W,{\pos(540,1490)}button?
+Dialogue: 0,0:00:57.52,0:00:57.84,W,{\pos(540,1490)}Leave
+Dialogue: 0,0:00:57.84,0:00:58.30,W,{\pos(540,1490)}it
+Dialogue: 0,0:00:58.30,0:00:58.72,W,{\pos(540,1490)}You're better
+Dialogue: 0,0:00:58.72,0:00:59.72,W,{\pos(540,1490)}company

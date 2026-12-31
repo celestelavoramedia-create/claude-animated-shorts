@@ -1,0 +1,7 @@
+node_modules
+build/
+out/
+package-lock.json
+audio/__pycache__/
+audio/voice.wav
+audio/mix.wav
