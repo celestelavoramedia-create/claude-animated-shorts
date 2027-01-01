@@ -39,7 +39,10 @@ windmill, lily, grass) are Kenney CC0 models (kenney.nl: Nature Kit, Fantasy Tow
 ## House rules (the user's defaults: edit this list to change the style)
 - Story, characters and voice are always original. `references/` is for studying the look only: never publish those frames,
   copy their scripts, characters or shots, or name the channel they come from.
-- No captions or labels in the video. English. One steady voice tone.
+- No captions or labels in the video. One steady voice tone.
+- **Narration is in Taglish** (natural everyday Tagalog-English mix) with a female Google Cloud voice: always pass
+  `--voice fil-PH-Wavenet-A` to `voice.py` unless the user picks another (`--voice list:fil-PH` lists them).
+  Talk to the user in the language they write in.
 - Jokes are researched real facts, with the source noted in `SCRIPT.md`.
 - Mix: voice on top, music +3 dB and effects -6 dB from their naive levels.
 - Show the user the script and get a yes before building. After that, work through to the finished video.
@@ -59,6 +62,8 @@ windmill, lily, grass) are Kenney CC0 models (kenney.nl: Nature Kit, Fantasy Tow
    - Never describe on screen what the viewer already sees.
 3. **Voice.** Put the spoken lines in `shorts/<name>/script.txt`, one per row, and run `voice.py`.
    - `[12.5]` before a line pins its start time. Remove the sample's pins for a new script; gaps are then automatic.
+   - Google voices need an API key for `texttospeech.googleapis.com`, sent as the `X-Goog-Api-Key` header. In a cloud session ask
+     with the secure credential form (`request_credential`); on a computer set `GOOGLE_TTS_KEY`. Never in chat or in a file.
    - Write numbers as words. Lines marked ESTIMATED have rough word timings: check them by ear.
    - For the user's own recording: save it as `voice/voice.wav` (48 kHz, 16- or 24-bit PCM) and write `voice/words.json`
      (`[{"w","s","e"}, ...]`, seconds) with any speech-to-text that gives word times.
