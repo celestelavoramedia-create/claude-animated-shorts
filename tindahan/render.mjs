@@ -1,12 +1,6 @@
 // node render.mjs [out dir] [scale] [names...]   renders stills (1080x1920 x scale) with headless Chromium
-import { build } from "esbuild"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
-const { chromium } = createRequire(import.meta.url)("playwright");
-const [out = "out/stills", sc = "1", ...only] = process.argv.slice(2), here = import.meta.dirname; fs.mkdirSync(out, { recursive: true });
-await build({ entryPoints: [path.join(here, "src/main.ts")], bundle: true, outfile: path.join(here, "dist/main.js"), format: "iife", loader: { ".woff2": "dataurl" }, nodePaths: [path.join(here, "node_modules")], logLevel: "error" });
-fs.writeFileSync(path.join(here, "dist/index.html"), '<!doctype html><meta charset="utf-8"><body><script src="main.js"></script>');
-const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), p = await b.newPage();
-p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/ReadPixels|GPU stall/.test(m.text())) console.log(m.text().slice(0, 600)); }); p.on("pageerror", (e) => console.log("ERR", e.message, e.stack?.slice(0, 400)));
-await p.goto("file://" + path.join(here, "dist/index.html")); await p.evaluate(() => window.init());
+import fs from "node:fs"; import path from "node:path"; import { bundle, open } from "./browser.mjs";
+const [out = "out/stills", sc = "1", ...only] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true }); await bundle(); const { b, p } = await open();
 const save = (n, d) => fs.writeFileSync(path.join(out, n + ".png"), Buffer.from(d.split(",")[1], "base64"));
 const hold = { L: [-58, 108], R: [-58, 108], frontL: true, frontR: true };
 const SHEETS = {

@@ -1,8 +1,8 @@
 import type { Put } from "./main";
 import { F } from "./dims";
 type V = [number, number, number];
-export type Shot = { pos: V; look: V; fov: number; roll?: number; light: "day" | "night" | "bulb"; dir?: V; b0?: { at: V; c: V; r: number }; b1?: { at: V; c: V; r: number }; cB?: number; bulbOn?: boolean; focus?: V; blur?: number;
-  front?: boolean; counter?: boolean; crates?: boolean; mess?: boolean; candle?: boolean; door?: number; roofShadow?: boolean; cast: Put[] };
+export type Shot = { pos: V; look: V; fov: number; roll?: number; light: "day" | "night" | "bulb" | "golden"; dir?: V; b0?: { at: V; c: V; r: number }; b1?: { at: V; c: V; r: number }; cB?: number; bulbOn?: boolean; focus?: V; blur?: number;
+  front?: boolean; counter?: boolean; crates?: boolean; mess?: boolean; candle?: boolean; door?: number; roofShadow?: boolean; site?: boolean; lock?: number; shake?: number; flash?: number; dark?: number; cast: Put[] };
 export const SHOTS: Record<string, Shot> = {
   store: { pos: [-2.6, 1.7, 13.2], look: [0.05, 2.25, 1.8], fov: 43, light: "day", cast: [{ who: "dog", at: [0.5, 0, 3.3], dog: { happy: true, look: [-0.5, 0] } }] },
   cast: { pos: [0.12, 1.15, 10.9], look: [0.0, 1.78, 2.2], fov: 41, light: "day", focus: [0, 1, 4.1], blur: 3.5, cast: [

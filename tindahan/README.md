@@ -12,3 +12,12 @@ Character and set stills for the cartoon version of the Reel. Our own characters
 - `src/shots.ts`: camera, light and cast per shot
 
 Needs Playwright with Chromium.
+
+## The animated short
+
+    node frames.mjs <dir> 0.35 cuts 0.25,0.8            # check frames from every scene
+    node film.mjs out/short.mp4 1 4 [narration.wav]     # full film, 4 workers, optional 48 kHz narration
+    CHUNKS=0,1 node film.mjs out/short.mp4 1 4          # re-render only some 48-frame pieces
+
+- `src/story.json`: line times and captions; `src/film.ts`: every scene, at times that match it
+- `audio/sound.py`: original music and sound effects (numpy)

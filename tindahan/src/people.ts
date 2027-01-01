@@ -15,13 +15,14 @@ const DEF: Record<Who, Def> = {
   kuya: { skin: "#a9693f", a: 96, b: 120, torso: 255, legs: 330, tw: 196, seed: 2, sleeve: "#8f959c", sleeveLen: 2, shape: { egg: -0.02, nTop: 2.3, nBot: 2.9, asym: 0, rot: 0 } },
   mika: { skin: "#d39a68", a: 108, b: 106, torso: 215, legs: 275, tw: 178, seed: 5, sleeve: "#f2b632", sleeveLen: 0.85, shape: { egg: -0.17, nTop: 2.1, nBot: 2.0, asym: 0, rot: 0 } },
 };
-export type Mouth = "flat" | "smile" | "soft" | "frown" | "gasp" | "shout" | "laughcry" | "grit" | "wobble";
-export type Face = { look?: P2; lid?: number; squeeze?: boolean; wide?: number; brow?: [number, number]; mouth?: Mouth; tears?: number; sweat?: boolean; lower?: number };
-export type Item = "plate" | "pan" | "sack" | null;
+export type Mouth = "flat" | "smile" | "soft" | "frown" | "gasp" | "shout" | "laughcry" | "grit" | "wobble" | "talk";
+export type Face = { look?: P2; lid?: number; squeeze?: boolean; wide?: number; brow?: [number, number]; mouth?: Mouth; tears?: number; sweat?: boolean; lower?: number; open?: number; dazed?: number };
+export type Item = "plate" | "pan" | "sack" | "cement" | "phone" | null;
 export type Pose = {
   face?: Face; turn?: number; lean?: number; tilt?: number; legs?: "stand" | "walk" | "sit" | "crouch";
   /** hand targets relative to each shoulder; x is outward-positive, y down */
   L?: P2; R?: P2; item?: Item; itemRot?: number; frontL?: boolean; frontR?: boolean; mask?: boolean; hood?: boolean; bump?: boolean;
+  /** walk phase (1 = two steps), crouch depth 0..1, pale 0..1 */ step?: number; cr?: number; pale?: number;
 };
 const ik = (s: P2, h: P2, l: number, bend: number): P2 => {
   const dx = h[0] - s[0], dy = h[1] - s[1], d = Math.min(Math.hypot(dx, dy), 2 * l - 1) || 1, k = Math.sqrt(l * l - (d * d) / 4);
@@ -41,13 +42,15 @@ const tear = (p: Pen, x: number, y: number, r: number) => {
 /** outlined solid-colour shape with our shading */
 const solid = (p: Pen, pts: P2[], c: string, ow = 10) => { p.gradFill(pts, c, mul(c, SHC), LIGHT); p.inkRing(pts, ow, THICK); };
 
-const drawFace = (p: Pen, who: Who, cx: number, cy: number, u: number, turn: number, f: Face, mask: boolean) => {
-  const D = DEF[who], skin = D.skin, fx = cx + turn * 15 * u, dark = mul(skin, [0.62, 0.5, 0.5]);
+const drawFace = (p: Pen, who: Who, skin: string, cx: number, cy: number, u: number, turn: number, f: Face, mask: boolean) => {
+  const fx = cx + turn * 15 * u, dark = mul(skin, [0.62, 0.5, 0.5]);
   const look = f.look ?? [0, 0], lid = f.lid ?? 0.18, wide = f.wide ?? 1, [bi, bo] = f.brow ?? [0, 0];
   const ey = cy + (who === "mama" ? -1 : 0) * u, rx = (who === "mika" ? 11.5 : 10) * u * (0.92 + 0.08 * wide), ry = (who === "mika" ? 13.5 : 11.5) * u * wide;
   for (const s of [-1, 1]) {
     const near = s * turn >= 0, ex = fx + s * 18.5 * u * (near ? 1 : 1 - 0.25 * Math.abs(turn)), w = rx * (near ? 1 : 1 - 0.18 * Math.abs(turn));
-    if (f.squeeze) {
+    if (f.dazed !== undefined) {
+      p.ell(ex, ey, w, ry, WHITE, 2.3 * u); const sp: P2[] = []; for (let k = 0; k < 26; k++) { const a = k * 0.55 + f.dazed * s; sp.push([ex + Math.cos(a) * k * 0.34 * u, ey + Math.sin(a) * k * 0.38 * u]); } p.stroke(sp, 2.2 * u);
+    } else if (f.squeeze) {
       p.stroke([[ex - s * 9 * u, ey - 6 * u], [ex + s * 7 * u - s * 0, ey - 0], [ex - s * 9 * u, ey + 6 * u]].map(([x, y]) => [2 * ex - x, y] as P2), 4.4 * u);
     } else {
       p.ell(ex, ey, w, ry, WHITE, 0);
@@ -70,7 +73,7 @@ const drawFace = (p: Pen, who: Who, cx: number, cy: number, u: number, turn: num
     const by = ey - ry - 7.5 * u, bc = who === "mama" ? "#5b4a4a" : INK, bw = (who === "kuya" ? 6.4 : 4.4) * u;
     const a: P2 = [ex - s * 10 * u, by + bi * u], b: P2 = [ex + s * 11 * u, by + 2 * u + bo * u];
     p.stroke(qb(a, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 2.5 * u], b), bw, bc);
-    if (who === "kuya" && s > 0) p.stroke([[ex + 5 * u, by - 6 * u], [ex + 1.5 * u, by + 7 * u]], 2.6 * u, "#dba27c"); // brow scar
+    if (who === "kuya" && s > 0 && !mask) p.stroke([[ex + 5 * u, by - 6 * u], [ex + 1.5 * u, by + 7 * u]], 2.6 * u, "#dba27c"); // brow scar
     if (who === "mama") {
       p.stroke(qb([ex - 7 * u, ey + ry + 4 * u], [ex, ey + ry + 7 * u], [ex + 7 * u, ey + ry + 4 * u]), 1.7 * u, dark);
       for (const k of [-1, 1]) p.stroke([[ex + s * (w + 3.5 * u), ey + k * 2 * u], [ex + s * (w + 8.5 * u), ey + k * 5 * u]], 1.7 * u, dark);
@@ -100,6 +103,7 @@ const drawFace = (p: Pen, who: Who, cx: number, cy: number, u: number, turn: num
     case "wobble": p.stroke(Array.from({ length: 22 }, (_, i) => [mx + (i - 10.5) * 1.15 * u, my + Math.sin(i * 0.95) * 1.9 * u + Math.abs(i - 10.5) * 0.25 * u] as P2), w); break;
     case "gasp": p.ell(mx, my + 3 * u, 7.5 * u, 9.5 * u, MO, 3 * u); break;
     case "shout": D2(15 * u, 14 * u, true, true); break;
+    case "talk": { const o = f.open ?? 0.5; if (o < 0.12) p.stroke([[mx - 8 * u, my], [mx + 8 * u, my]], w); else D2((9 + 3 * o) * u, 13 * o * u, o > 0.45, o > 0.6); break; }
     case "laughcry": D2(17 * u, 12 * u, true, true); break;
     case "grit": {
       const m: P2[] = [[mx - 13 * u, my - 4 * u], [mx + 13 * u, my - 4 * u], [mx + 12 * u, my + 5 * u], [mx - 12 * u, my + 5 * u]];
@@ -121,37 +125,39 @@ export const plate = (p: Pen, x: number, y: number, s = 1) => {
   p.stroke(qb([x - 56 * s, y - 46 * s], [x - 48 * s, y - 72 * s], [x - 24 * s, y - 76 * s]), 5 * s, "#ffffff");
   p.stroke([[x - 68 * s, y - 38 * s], [x + 68 * s, y - 38 * s]], 6 * s, "#d2574f");
 };
-const pan = (p: Pen, hx: number, hy: number, rot: number) => {
+export const pan = (p: Pen, hx: number, hy: number, rot: number) => {
   const keep = p.rot; p.rot = [rad(rot), hx, hy];
   p.band([[hx, hy + 34], [hx, hy - 92]], "#7d4a2c", 20, 7, "round");
   p.ell(hx, hy - 182, 98, 94, "#4b4d57", 11); p.ell(hx, hy - 182, 78, 74, "#33343d", 5);
   p.arc(hx, hy - 182, 62, 58, 190, 262, 9, "#8a8f9d"); p.dot(hx, hy + 24, 4.5, INK);
   p.rot = keep;
 };
-const sack = (p: Pen, x: number, y: number) => {
+export const sack = (p: Pen, x: number, y: number, cement = false) => {
   const b = blobPts(x, y, { a: 150, b: 176, nTop: 3.2, nBot: 3.4, egg: 0.05, asym: 0.03, rot: rad(-4), noise: 0.018, seed: 8 });
   for (const k of [-1, 1]) { const ear: P2[] = [[x + k * 84, y - 166], [x + k * 142, y - 204], [x + k * 128, y - 128]]; p.poly(ear, "#dccb9f", 8); }
-  solid(p, b, "#efe2c0", 11);
+  solid(p, b, cement ? "#b9b4a8" : "#efe2c0", 11);
   p.clip(b, () => {
     for (const k of [-1, 1]) p.stroke([[x + k * 116, y - 190], [x + k * 122, y + 190]], 11, "#4b8a5e");
-    for (let i = 0; i < 9; i++) p.stroke([[x - 160, y - 150 + i * 38], [x + 160, y - 146 + i * 38]], 1.6, "#d8c79d");
-    p.g.save(); p.g.fillStyle = "#2f6b45"; p.g.textAlign = "center"; p.g.font = "64px Lilita One"; p.g.fillText("BIGAS", x, y - 18);
-    p.g.font = "34px Lilita One"; p.g.fillStyle = "#b8452f"; p.g.fillText("25 KILO", x, y + 28); p.g.restore();
+    for (let i = 0; i < 9; i++) p.stroke([[x - 128, y - 150 + i * 38], [x + 128, y - 146 + i * 38]], 1.6, "#d8c79d");
+    p.g.save(); p.g.fillStyle = "#2f6b45"; p.g.textAlign = "center"; p.g.font = `${cement ? 42 : 64}px Lilita One`; p.g.fillText(cement ? "SEMENTO" : "BIGAS", x, y - 18);
+    p.g.font = "34px Lilita One"; p.g.fillStyle = "#b8452f"; p.g.fillText(cement ? "40 KILO" : "25 KILO", x, y + 28); p.g.restore();
   });
 };
 
+const phoneSmall = (p: Pen, x: number, y: number) => { p.poly([[x - 27, y - 52], [x + 27, y - 52], [x + 27, y + 52], [x - 27, y + 52]], "#2f3340", 8); p.poly([[x - 19, y - 42], [x + 19, y - 42], [x + 19, y + 38], [x - 19, y + 38]], "#8fd6e8", 0); };
 export const person = (p: Pen, who: Who, o: Pose = {}) => {
-  const D = DEF[who], { face = {}, turn = 0, lean = 0, tilt = 0, legs = "stand", mask = false } = o, hood = o.hood ?? mask;
+  const D = { ...DEF[who] }; if (o.pale) D.skin = mix(D.skin, "#e9dccb", o.pale); const cr = o.cr ?? 1, step = o.step;
+  const { face = {}, turn = 0, lean = 0, tilt = 0, legs = "stand", mask = false } = o, hood = o.hood ?? mask;
   const H: Blob = { ...headBlob(D.seed, D.a, 0), b: D.b, noise: 0.006, ...D.shape };
   const u = (2 * D.a) / 100 * (who === "kuya" ? 1.06 : 1), cx = 500, sit = legs === "sit" || legs === "crouch";
-  const hipY = legs === "sit" ? SOLE - 62 : legs === "crouch" ? SOLE - 130 : SOLE - D.legs, chin = hipY - D.torso, hc = chin - D.b * 0.8;
+  const hipY = legs === "sit" ? SOLE - 62 : legs === "crouch" ? SOLE - 130 * cr - D.legs * (1 - cr) : SOLE - D.legs + (step === undefined ? 0 : 7 * Math.cos(step * 2 * TAU)), chin = hipY - D.torso, hc = chin - D.b * 0.8;
   const pants = who === "kuya" ? "#3f5878" : "#79b7c9";
   // ---------------- legs ----------------
   p.ol = 9; p.rot = null;
   for (const s of [-1, 1]) {
-    const hx = cx + s * D.tw * 0.24, st = legs === "walk" ? s * 1 : 0;
-    const foot: P2 = legs === "sit" ? [cx + s * 205, SOLE - 16] : legs === "crouch" ? [cx + s * 92, SOLE - 16] : [cx + s * (D.tw * 0.27) + (st ? 34 * s : 0), SOLE - 16 - (st > 0 ? 12 : 0)];
-    const knee: P2 = legs === "sit" ? [cx + s * 150, SOLE - 205] : legs === "crouch" ? [cx + s * 150, SOLE - 185] : [(hx + foot[0]) / 2 + s * 6, (hipY + foot[1]) / 2];
+    const hx = cx + s * D.tw * 0.24, st = legs === "walk" && step === undefined ? s * 1 : 0, up = step === undefined ? 0 : Math.max(0, Math.sin((step + (s > 0 ? 0.5 : 0)) * TAU)) * 46;
+    const foot: P2 = legs === "sit" ? [cx + s * 205, SOLE - 16] : legs === "crouch" ? [cx + s * (D.tw * 0.27 * (1 - cr) + 92 * cr), SOLE - 16] : [cx + s * (D.tw * 0.27) + (st ? 34 * s : 0), SOLE - 16 - (st > 0 ? 12 : 0) - up];
+    const knee: P2 = legs === "sit" ? [cx + s * 150, SOLE - 205] : legs === "crouch" ? [cx + s * (60 + 90 * cr), (hipY + SOLE) / 2 - 120 * cr] : [(hx + foot[0]) / 2 + s * (6 + up * 0.3), (hipY + foot[1]) / 2];
     const pts = sit ? [[hx, hipY] as P2, knee, foot] : bend3([hx, hipY - 10], knee, foot);
     if (who === "mama") { p.line(pts, D.skin, 33); }
     else {
@@ -258,7 +264,7 @@ export const person = (p: Pen, who: Who, o: Pose = {}) => {
     for (const [x, y, dx] of [[-46, -112, -16], [-16, -126, -4], [20, -126, 14], [50, -110, 22]]) { p.poly([[cx + x - 18, hc + y + 16], [cx + x + dx, hc + y - 20], [cx + x + 20, hc + y + 16]], hairC, 0); p.stroke([[cx + x - 18, hc + y + 10], [cx + x + dx, hc + y - 20], [cx + x + 20, hc + y + 10]], 9); }
   }
   if (hood) p.clip(hp, () => { const f: P2[] = [[cx - 120, hc - 150], [cx + 120, hc - 150], [cx + 100, hc - 52], [cx + 62 + t, hc - 76], [cx + 40 + t, hc - 50], [cx + 6 + t, hc - 78], [cx - 20 + t, hc - 48], [cx - 52 + t, hc - 74], [cx - 100, hc - 46]]; p.poly(f, hairC, 9); });
-  drawFace(p, who, cx, hc + (who === "kuya" ? 2 : 10), u, turn, face, mask);
+  drawFace(p, who, D.skin, cx, hc + (who === "kuya" ? 2 : 10), u, turn, face, mask);
   if (mask) {
     const m: P2[] = [...qb([cx - D.a * 1.0, hc + 24], [cx + turn * 20, hc + 38], [cx + D.a * 1.0, hc + 24], 12), ...qb([cx + D.a * 1.0, hc + 24], [cx + D.a * 0.98, hc + D.b * 1.0], [cx + 8, hc + D.b * 1.24], 10), ...qb([cx + 8, hc + D.b * 1.24], [cx - D.a * 0.95, hc + D.b * 1.0], [cx - D.a * 1.0, hc + 24], 10)];
     solid(p, m, "#a53f3a", 10);
@@ -269,7 +275,8 @@ export const person = (p: Pen, who: Who, o: Pose = {}) => {
     const k = p.rot; p.band([[bx - 22, by + 8], [bx + 24, by - 4]], "#f1d9b0", 15, 4, "round"); p.band([[bx - 6, by - 16], [bx + 8, by + 20]], "#f1d9b0", 15, 4, "round"); p.rot = k; }
   // ---------------- held things ----------------
   p.rot = lean ? [rad(lean), cx, hipY] : null;
-  if (o.item === "sack") sack(p, cx + 6, shY + 150);
+  if (o.item === "sack" || o.item === "cement") sack(p, cx + 6, shY + 150, o.item === "cement");
+  if (o.item === "phone") phoneSmall(p, AR.Hd[0], AR.Hd[1] - 30);
   if (o.item === "plate") { const a = o.frontL ? AL.Hd : AR.Hd, b = AR.Hd; plate(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2, 0.98); }
   if (o.item === "pan") pan(p, AR.Hd[0], AR.Hd[1], o.itemRot ?? 0);
   if (o.frontL) drawArm(AL); if (o.frontR) drawArm(AR);

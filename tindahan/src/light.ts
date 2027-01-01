@@ -7,10 +7,11 @@ const v3 = () => ({ value: new THREE.Vector3() });
 export const U = { uLit: v3(), uShade: v3(), uLift: v3(), uB0: v3(), uB0c: v3(), uB1: v3(), uB1c: v3(), uBr: { value: new THREE.Vector2(3, 3) },
   cAmb: v3(), cKey: v3(), cRim: v3(), cB: { value: 1 }, uPx: { value: 1 } };
 export type Preset = { dir: C3; lit: C3; shade: C3; lift: C3; cAmb: C3; cKey: C3; cRim: C3; sky: [string, string, string, string]; fog: string; fogR: [number, number]; grade: "day" | "night" | "bulb" };
-export const PRESETS: Record<"day" | "night" | "bulb", Preset> = {
+export const PRESETS: Record<"day" | "night" | "bulb" | "golden", Preset> = {
+  golden: { dir: [-0.9, 0.42, 0.55], lit: [1.6, 0.95, 0.5], shade: [0.36, 0.25, 0.33], lift: [0.03, 0.02, 0.05], cAmb: [0.68, 0.52, 0.52], cKey: [0.5, 0.32, 0.14], cRim: [0.7, 0.35, 0.1], sky: ["#ffd18a", "#f9a977", "#dc8088", "#8c6a9c"], fog: "#f2b183", fogR: [14, 90], grade: "day" },
   day: { dir: [-0.6, 0.62, 1.0], lit: [1.5, 1.4, 1.2], shade: [0.42, 0.39, 0.45], lift: [0.04, 0.045, 0.08], cAmb: [0.74, 0.72, 0.78], cKey: [0.34, 0.3, 0.2], cRim: [0, 0, 0],
     sky: ["#f7e3bd", "#bfe0e2", "#79bcd8", "#3f93c4"], fog: "#dfe3d0", fogR: [22, 190], grade: "day" },
-  night: { dir: [0.5, 0.75, 0.9], lit: [0.46, 0.62, 0.98], shade: [0.125, 0.155, 0.29], lift: [0.006, 0.01, 0.025], cAmb: [0.34, 0.39, 0.58], cKey: [0.3, 0.38, 0.52], cRim: [0.35, 0.55, 0.9],
+  night: { dir: [0.5, 0.75, 0.9], lit: [0.54, 0.72, 1.1], shade: [0.165, 0.2, 0.36], lift: [0.006, 0.01, 0.025], cAmb: [0.42, 0.47, 0.66], cKey: [0.3, 0.38, 0.52], cRim: [0.35, 0.55, 0.9],
     sky: ["#35568a", "#27457a", "#182f5e", "#0e1d42"], fog: "#2b4876", fogR: [14, 110], grade: "night" },
   bulb: { dir: [-0.15, 1, 0.35], lit: [1.02, 0.72, 0.42], shade: [0.27, 0.185, 0.17], lift: [0.015, 0.012, 0.022], cAmb: [0.66, 0.57, 0.52], cKey: [0.38, 0.3, 0.19], cRim: [0, 0, 0],
     sky: ["#35568a", "#27457a", "#182f5e", "#0e1d42"], fog: "#2b4876", fogR: [14, 110], grade: "bulb" },

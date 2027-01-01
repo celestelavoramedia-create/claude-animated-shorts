@@ -1,0 +1,32 @@
+{
+  "note": "Seconds before 'scale'. Change line times here (or replace them with the real narration times) and the captions, scenes and sound follow.",
+  "fps": 24, "scale": 0.925, "end": 65.3,
+  "lines": [
+    { "t": [0.0, 2.0], "c": ["May magnanakaw", "sa tindahan namin."] },
+    { "t": [2.2, 5.1], "c": ["Pero walang nawawala…", "nadadagdagan pa."] },
+    { "t": [5.4, 7.8], "c": ["Unang gabi,", "isang sakong bigas."] },
+    { "t": [7.9, 12.0], "c": ["Ikatlong gabi,", "limang libo,", "nakaipit sa", "listahan ng utang."] },
+    { "t": [12.2, 14.2], "c": ["“Ma, tumawag na", "tayo ng pulis!”"] },
+    { "t": [14.4, 16.5], "c": ["Namutla siya.", "“Huwag.”"] },
+    { "t": [16.8, 20.0], "c": ["Tapos, nag-iwan siya", "ng kanin at ulam", "sa tindahan."] },
+    { "t": [20.1, 21.5], "c": ["“Para sa pusa.”"], "y": true },
+    { "t": [21.8, 24.9], "c": ["Kinaumagahan,", "ubos ang pagkain.", "Hugas pa ang plato."] },
+    { "t": [25.0, 26.0], "c": ["“Para sa pusa”…?"], "y": true, "silent": true },
+    { "t": [26.3, 27.7], "c": ["Wala kaming pusa."], "cy": 1130 },
+    { "t": [28.0, 31.0], "c": ["Ikaapat na gabi,", "nagtago ako.", "May hawak na kawali."] },
+    { "t": [31.2, 34.2], "c": ["Alas-dos.", "Gumalaw ang kandado.", "May susi siya."] },
+    { "t": [34.4, 36.5], "c": ["At ang aso namin?", "Hindi tumahol."] },
+    { "t": [36.7, 39.0], "c": ["Pumasok ang lalaking", "nakatakip ang mukha…"] },
+    { "t": [40.1, 42.3], "c": ["“Kuya?!", "Nasa Dubai ka, ’di ba?”"] },
+    { "t": [42.6, 45.3], "c": ["“Walong buwan na akong", "walang trabaho,”", "bulong niya."] },
+    { "t": [45.4, 47.6], "c": ["“Nagko-construction lang", "ako sa kabilang bayan."] },
+    { "t": [47.7, 49.2], "c": ["Huwag mong sabihin", "kay Mama.”"] },
+    { "t": [49.5, 52.2], "c": ["Bumukas ang ilaw.", "Si Mama.", "May hawak na plato."] },
+    { "t": [52.4, 54.0], "c": ["“Ma… kailan", "mo pa alam?”"] },
+    { "t": [54.2, 55.6], "c": ["“Nung nag-video call ka."] },
+    { "t": [55.8, 58.7], "c": ["Anak, kailan pa may", "tumitilaok na manok", "sa Dubai?”"] },
+    { "t": [59.0, 61.0], "c": ["Natawa si Kuya.", "Tapos, humagulgol."] },
+    { "t": [61.3, 62.7], "c": ["“Kain na, ’nak,”", "sabi ni Mama."] },
+    { "t": [62.9, 64.3], "c": ["“Para sa pusa.”"], "y": true }
+  ]
+}

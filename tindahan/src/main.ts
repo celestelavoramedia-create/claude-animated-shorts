@@ -7,7 +7,9 @@ import { Pen, INK } from "../../templates/bridge/toon";
 import type { World } from "./world";
 import { PRESETS, U, applyPreset, card } from "./light";
 import { person, dog, CW, CH, SOLE, SU, Who, Pose, P2 } from "./people";
-import { SHOTS } from "./shots";
+import { SHOTS, Shot } from "./shots";
+import { sceneAt, SCENES, story } from "./film";
+import { art, Art } from "./art";
 import lilita from "@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2";
 import b6 from "@fontsource/baloo-2/files/baloo-2-latin-600-normal.woff2";
 import b8 from "@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2";
@@ -15,7 +17,7 @@ import b8 from "@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2";
 const NIGHT: GradeParams = { ky: [0, 0.1, 0.27, 0.55, 0.81, 0.94, 1], sat: [1.0, 1.06, 1.0], tintS: [0.012, 0.002], tintM: [0, 0], tintH: [0, 0], vig: [0.3, 0.3] };
 const BULB: GradeParams = { ...NIGHT, ky: [0, 0.1, 0.275, 0.57, 0.82, 0.94, 1], tintS: [0.0, 0], vig: [0.26, 0.34] };
 const canvasFor = (draw: (p: Pen) => void, K = 1.8) => { const c = document.createElement("canvas"); c.width = CW * K; c.height = CH * K; const g = c.getContext("2d")!; g.scale(K, K); draw(new Pen(g)); return c; };
-let W: World, R: THREE.WebGLRenderer, comp: EffectComposer, cam: THREE.PerspectiveCamera, lens: LensBlur, grade: GradeEffect, cards: THREE.Object3D[] = [];
+let W: World, R: THREE.WebGLRenderer, comp: EffectComposer, cam: THREE.PerspectiveCamera, lens: LensBlur, grade: GradeEffect;
 const blob = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!, q = g.createRadialGradient(64, 64, 8, 64, 64, 62); q.addColorStop(0, "rgba(28,16,34,.62)"); q.addColorStop(1, "rgba(28,16,34,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); });
 
 const init = async () => {
@@ -27,27 +29,57 @@ const init = async () => {
   lens = new LensBlur({ maxCoC: 24, nearScale: 1.2 }); comp.addPass(new EffectPass(cam, lens.pre)); comp.addPass(new EffectPass(cam, lens.main)); grade = new GradeEffect(GRADE_DAY2, 1);
   comp.addPass(new EffectPass(cam, new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.7, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.65 }), new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade));
 };
-export type Put = { who: Who | "dog"; at: [number, number, number]; pose?: Pose; flip?: boolean; s?: number; dog?: { wag?: number; look?: P2; happy?: boolean }; blob?: number };
-const place = (q: Put) => {
-  const t = new THREE.CanvasTexture(canvasFor((p) => (q.who === "dog" ? dog(p, q.dog) : person(p, q.who, q.pose)))); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const k = SU * (q.s ?? 1) * (q.who === "dog" ? 0.72 : 1), g = new THREE.PlaneGeometry(CW * k, CH * k); g.translate(0, (SOLE - CH / 2) * k, 0);
-  const m = new THREE.Mesh(g, card(t)); m.position.set(...q.at); m.rotation.y = Math.atan2(cam.position.x - q.at[0], cam.position.z - q.at[2]); if (q.flip) m.scale.x = -1;
-  m.receiveShadow = true; m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5, side: THREE.DoubleSide }); m.layers.set(NOINK); W.scene.add(m); cards.push(m);
-  const w = (q.blob ?? 1) * 0.95 * (q.s ?? 1), b = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.5), new THREE.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); b.rotation.x = -Math.PI / 2; b.position.set(q.at[0], q.at[1] + 0.006, q.at[2] + 0.02); b.layers.set(NOINK); W.scene.add(b); cards.push(b);
+export type Put = { who: Who | "dog" | "art"; art?: Art; flat?: boolean; fixed?: boolean; roll?: number; sq?: number; at: [number, number, number]; pose?: Pose; flip?: boolean; s?: number; dog?: { wag?: number; look?: P2; happy?: boolean }; blob?: number };
+// one reusable canvas / mesh per cast slot; redrawn only when its drawing changes
+type Slot = { c: HTMLCanvasElement; t: THREE.CanvasTexture; m: THREE.Mesh; b: THREE.Mesh; key: string };
+const slots: Slot[] = []; let blobT: THREE.Texture; const KS = 1.3;
+const slot = (i: number): Slot => {
+  if (slots[i]) return slots[i];
+  const c = document.createElement("canvas"); c.width = CW * KS; c.height = CH * KS; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; blobT ??= blob();
+  const g = new THREE.PlaneGeometry(CW * SU, CH * SU); g.translate(0, (SOLE - CH / 2) * SU, 0); const m = new THREE.Mesh(g, card(t)); m.castShadow = m.receiveShadow = true; m.rotation.order = "YXZ";
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5, side: THREE.DoubleSide }); m.layers.set(NOINK);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); b.rotation.x = -Math.PI / 2; b.layers.set(NOINK); W.scene.add(m, b);
+  return (slots[i] = { c, t, m, b, key: "" });
 };
-const shot = async (name: string, w: number, h: number) => {
-  const s = SHOTS[name]; for (const c of cards) W.scene.remove(c); cards = [];
-  R.setSize(w, h, false); comp.setSize(w, h, false); U.uPx.value = h / 1920;
-  cam.aspect = w / h; cam.fov = s.fov; cam.position.set(...s.pos); cam.up.set(Math.sin(((s.roll ?? 0) * Math.PI) / 180), Math.cos(((s.roll ?? 0) * Math.PI) / 180), 0); cam.lookAt(...s.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+const place = (q: Put, i: number) => {
+  const s = slot(i), key = JSON.stringify([q.who, q.pose, q.dog, q.art]), { m, b } = s;
+  if (key !== s.key) { const g = s.c.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, s.c.width, s.c.height); g.setTransform(KS, 0, 0, KS, 0, 0); const p = new Pen(g); if (q.who === "dog") dog(p, q.dog); else if (q.who === "art") art(p, q.art!); else person(p, q.who, q.pose); s.t.needsUpdate = true; s.key = key; }
+  const k = (q.s ?? 1) * (q.who === "dog" ? 0.72 : 1); m.visible = true; m.scale.set(k * (q.flip ? -1 : 1), k * (q.sq ?? 1), k);
+  m.position.set(...q.at); m.rotation.set(0, q.fixed ? 0 : Math.atan2(cam.position.x - q.at[0], cam.position.z - q.at[2]), ((q.roll ?? 0) * Math.PI) / 180);
+  if (q.flat) { m.rotation.set(-Math.PI / 2, 0, 0); m.position.z += (SOLE - 630) * SU * k; }
+  m.castShadow = !(q.who === "art" && ["burst", "phone", "panFg"].includes(q.art!.k));
+  const w = (q.blob ?? 1) * 0.95 * k; b.visible = !q.flat && !(q.who === "art" && q.art!.k !== "sack" && q.art!.k !== "plateDown"); b.scale.set(w, w, 1); b.position.set(q.at[0], q.at[1] + 0.006, q.at[2] + 0.02);
+};
+const INT = /* deterministic shake */ (n: number, k: number) => { const x = Math.sin(n * 91.7 + k * 47.3) * 43758.5; return (x - Math.floor(x)) * 2 - 1; };
+const draw = (s: Shot, w: number, h: number, n = 0) => {
+  for (const c of slots) if (c) c.m.visible = c.b.visible = false;
+  if (R.domElement.width !== w || R.domElement.height !== h) { R.setSize(w, h, false); comp.setSize(w, h, false); } U.uPx.value = h / 1920;
+  cam.aspect = w / h; cam.fov = s.fov; cam.position.set(...s.pos); cam.up.set(Math.sin(((s.roll ?? 0) * Math.PI) / 180), Math.cos(((s.roll ?? 0) * Math.PI) / 180), 0); cam.lookAt(...s.look); if (s.shake) { cam.rotateX(INT(n, 1) * 0.02 * s.shake); cam.rotateY(INT(n, 2) * 0.02 * s.shake); } cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const P = PRESETS[s.light]; applyPreset(P, W.sky, W.scene); const d = new THREE.Vector3(...(s.dir ?? P.dir)).normalize(); W.key.target.position.set(0, 1, 1); W.key.position.copy(d).multiplyScalar(34).add(W.key.target.position); W.key.target.updateMatrixWorld();
   U.uB0.value.set(...(s.b0?.at ?? [0, 0, 0])); U.uB0c.value.set(...(s.b0?.c ?? [0, 0, 0])); U.uB1.value.set(...(s.b1?.at ?? [0, 0, 0])); U.uB1c.value.set(...(s.b1?.c ?? [0, 0, 0])); U.uBr.value.set(s.b0?.r ?? 1, s.b1?.r ?? 1); U.cB.value = s.cB ?? 1;
   (W.bulb.material as THREE.MeshBasicMaterial).color.setRGB(...((s.bulbOn ? [6, 4, 1.9] : [0.5, 0.48, 0.42]) as [number, number, number]));
-  W.bulb.visible = s.bulbOn || (s.front ?? true); W.front.visible = s.front ?? true; W.apron.visible = !W.front.visible; W.across.visible = s.light !== "day"; W.counter.visible = s.counter ?? false; W.crates.visible = s.crates ?? false; W.mess.visible = s.mess ?? false; W.candle.visible = s.candle ?? false; W.door.rotation.y = s.door ?? 0;
+  W.bulb.visible = s.bulbOn || (s.front ?? true); W.front.visible = s.front ?? true; W.apron.visible = !W.front.visible; W.across.visible = s.light !== "day"; W.site.visible = !!s.site; W.store.visible = W.town.visible = !s.site; W.lock.rotation.z = s.lock ?? 0; W.counter.visible = s.counter ?? false; W.crates.visible = s.crates ?? false; W.mess.visible = s.mess ?? false; W.candle.visible = s.candle ?? false; W.door.rotation.y = s.door ?? 0;
   W.store.traverse((o) => { if (o.userData.top) { o.castShadow = s.roofShadow ?? true; } });
-  for (const q of s.cast) place(q);
+  s.cast.forEach(place);
   grade.set(P.grade === "day" ? GRADE_DAY2 : P.grade === "night" ? NIGHT : BULB);
   const f = new THREE.Vector3(...(s.focus ?? s.look)).sub(cam.position).dot(cam.getWorldDirection(new THREE.Vector3())); lens.focus = f; lens.cInf = s.blur ?? 0;
-  comp.render(0); return R.domElement.toDataURL("image/png");
+  comp.render(0);
+};
+const shot = async (name: string, w: number, h: number) => { draw(SHOTS[name], w, h); return R.domElement.toDataURL("image/png"); };
+// ---------------- captions (painted over the finished frame) ----------------
+const TS = story.scale, FPS = story.fps, TOTAL = Math.round(story.end * TS * FPS); let out: HTMLCanvasElement;
+const caption = (g: CanvasRenderingContext2D, t: number) => {
+  const l = (story.lines as { t: number[]; c: string[]; y?: boolean; cy?: number }[]).find((q) => t >= q.t[0] - 0.04 && t < q.t[1] + 0.12); if (!l) return;
+  const len = l.c.map((c) => c.replace(/[^\p{L}\d]/gu, "").length + 3), sum = len.reduce((a, b) => a + b, 0); let a = l.t[0], i = 0; for (; i < l.c.length - 1; i++) { const d = ((l.t[1] - l.t[0]) * len[i]) / sum; if (t < a + d) break; a += d; }
+  const x = t < 0.2 ? 1 : Math.min(1, Math.max(0.35, (t - a) / 0.12 + 0.35)), k = 0.9 + 0.1 * x + (x < 1 ? 0.03 : 0); g.save(); g.translate(540, l.cy ?? 1400); g.scale(k, k); g.globalAlpha = x; g.textAlign = "center"; g.textBaseline = "middle"; let z = 88; g.font = `${z}px 'Lilita One'`; const w = g.measureText(l.c[i]).width; if (w > 940) { z *= 940 / w; g.font = `${z}px 'Lilita One'`; }
+  g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.lineWidth = 20; g.strokeStyle = "#1b1020"; g.strokeText(l.c[i], 0, 0); g.shadowColor = "transparent"; g.fillStyle = l.y ? "#ffd23f" : "#ffffff"; g.fillText(l.c[i], 0, 0); g.restore();
+};
+const frame = (n: number, k = 1, q = 0.93) => {
+  const t = n / FPS / TS, sc = sceneAt(t), s = sc.f(t, t - sc.t0); draw(s, Math.round(1080 * k), Math.round(1920 * k), n);
+  if (!out) out = document.createElement("canvas"); if (out.width !== R.domElement.width) { out.width = R.domElement.width; out.height = R.domElement.height; } const g = out.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(R.domElement, 0, 0); g.setTransform(k, 0, 0, k, 0, 0);
+  if (s.dark) { g.fillStyle = `rgba(24,14,40,${s.dark})`; g.fillRect(0, 0, 1080, 1920); } if (s.flash && s.flash > 0.02) { g.fillStyle = `rgba(255,255,255,${s.flash})`; g.fillRect(0, 0, 1080, 1920); }
+  caption(g, t); const o = Math.max(0, (t - (story.end - 0.45)) / 0.45); if (o > 0) { g.fillStyle = `rgba(12,6,16,${o})`; g.fillRect(0, 0, 1080, 1920); }
+  return out.toDataURL("image/jpeg", q);
 };
 /** flat sheets on paper (no 3D) for character approval */
 const sheet = (who: Who, title: string, sub: string, bg: string, poses: Pose[], names: string[], body: Pose[]) => {
@@ -58,4 +90,4 @@ const sheet = (who: Who, title: string, sub: string, bg: string, poses: Pose[], 
   poses.forEach((q, i) => { const x = 1030 + (i % 2) * 440, y = 250 + Math.floor(i / 2) * 530; g.save(); g.beginPath(); g.roundRect(x, y, 400, 440, 36); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); g.clip(); const im = canvasFor((p) => person(p, who, q), 2), hy = { mama: 614, kuya: 500, mika: 590 }[who], S = 1.12; g.drawImage(im, x + 200 - 500 * S, y + 225 - hy * S, CW * S, CH * S); g.restore(); g.fillStyle = INK; g.textAlign = "center"; g.font = "600 38px 'Baloo 2'"; g.fillText(names[i], x + 200, y + 484); g.textAlign = "left"; });
   return c.toDataURL("image/png");
 };
-Object.assign(window, { init, shot, sheet, names: Object.keys(SHOTS) });
+Object.assign(window, { init, shot, sheet, names: Object.keys(SHOTS), frame, info: { total: TOTAL, fps: FPS, scale: TS, cuts: SCENES.map((c) => [c.id, c.t0]) } });
