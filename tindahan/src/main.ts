@@ -8,7 +8,8 @@ import type { World } from "./world";
 import { PRESETS, U, applyPreset, card } from "./light";
 import { person, dog, CW, CH, SOLE, SU, Who, Pose, P2 } from "./people";
 import { SHOTS, Shot } from "./shots";
-import { sceneAt, SCENES, story } from "./film";
+import { sceneAt, SCENES, story, toReal, toStory } from "./film";
+import timing from "./timing.json";
 import { art, Art } from "./art";
 import lilita from "@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2";
 import b6 from "@fontsource/baloo-2/files/baloo-2-latin-600-normal.woff2";
@@ -67,15 +68,15 @@ const draw = (s: Shot, w: number, h: number, n = 0) => {
 };
 const shot = async (name: string, w: number, h: number) => { draw(SHOTS[name], w, h); return R.domElement.toDataURL("image/png"); };
 // ---------------- captions (painted over the finished frame) ----------------
-const TS = story.scale, FPS = story.fps, TOTAL = Math.round(story.end * TS * FPS); let out: HTMLCanvasElement;
+const FPS = story.fps, TOTAL = Math.round(timing.end * FPS); let out: HTMLCanvasElement;
 const caption = (g: CanvasRenderingContext2D, t: number) => {
-  const l = (story.lines as { t: number[]; c: string[]; y?: boolean; cy?: number }[]).find((q) => t >= q.t[0] - 0.04 && t < q.t[1] + 0.12); if (!l) return;
-  const len = l.c.map((c) => c.replace(/[^\p{L}\d]/gu, "").length + 3), sum = len.reduce((a, b) => a + b, 0); let a = l.t[0], i = 0; for (; i < l.c.length - 1; i++) { const d = ((l.t[1] - l.t[0]) * len[i]) / sum; if (t < a + d) break; a += d; }
+  const li = (story.lines as { t: number[] }[]).findIndex((q, i, all) => t >= q.t[0] - 0.04 && t < Math.min(q.t[1] + 0.2, (all[i + 1]?.t[0] ?? 99) - 0.04)); if (li < 0) return; const l = story.lines[li] as { t: number[]; c: string[]; y?: boolean; cy?: number };
+  const len = l.c.map((c) => c.replace(/[^\p{L}\d]/gu, "").length + 3), sum = len.reduce((a, b) => a + b, 0); let a = l.t[0], i = 0; const st = (timing.caps as Record<string, number[]>)[li]; if (st) { while (i < st.length - 1 && t >= st[i + 1]) i++; a = st[i]; } else for (; i < l.c.length - 1; i++) { const d = ((l.t[1] - l.t[0]) * len[i]) / sum; if (t < a + d) break; a += d; }
   const x = t < 0.2 ? 1 : Math.min(1, Math.max(0.35, (t - a) / 0.12 + 0.35)), k = 0.9 + 0.1 * x + (x < 1 ? 0.03 : 0); g.save(); g.translate(540, l.cy ?? 1400); g.scale(k, k); g.globalAlpha = x; g.textAlign = "center"; g.textBaseline = "middle"; let z = 88; g.font = `${z}px 'Lilita One'`; const w = g.measureText(l.c[i]).width; if (w > 940) { z *= 940 / w; g.font = `${z}px 'Lilita One'`; }
   g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.lineWidth = 20; g.strokeStyle = "#1b1020"; g.strokeText(l.c[i], 0, 0); g.shadowColor = "transparent"; g.fillStyle = l.y ? "#ffd23f" : "#ffffff"; g.fillText(l.c[i], 0, 0); g.restore();
 };
 const frame = (n: number, k = 1, q = 0.93) => {
-  const t = n / FPS / TS, sc = sceneAt(t), s = sc.f(t, t - sc.t0); draw(s, Math.round(1080 * k), Math.round(1920 * k), n);
+  const t = toStory(n / FPS), sc = sceneAt(t), s = sc.f(t, t - sc.t0); draw(s, Math.round(1080 * k), Math.round(1920 * k), n);
   if (!out) out = document.createElement("canvas"); if (out.width !== R.domElement.width) { out.width = R.domElement.width; out.height = R.domElement.height; } const g = out.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(R.domElement, 0, 0); g.setTransform(k, 0, 0, k, 0, 0);
   if (s.dark) { g.fillStyle = `rgba(24,14,40,${s.dark})`; g.fillRect(0, 0, 1080, 1920); } if (s.flash && s.flash > 0.02) { g.fillStyle = `rgba(255,255,255,${s.flash})`; g.fillRect(0, 0, 1080, 1920); }
   caption(g, t); const o = Math.max(0, (t - (story.end - 0.45)) / 0.45); if (o > 0) { g.fillStyle = `rgba(12,6,16,${o})`; g.fillRect(0, 0, 1080, 1920); }
@@ -90,4 +91,4 @@ const sheet = (who: Who, title: string, sub: string, bg: string, poses: Pose[], 
   poses.forEach((q, i) => { const x = 1030 + (i % 2) * 440, y = 250 + Math.floor(i / 2) * 530; g.save(); g.beginPath(); g.roundRect(x, y, 400, 440, 36); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); g.clip(); const im = canvasFor((p) => person(p, who, q), 2), hy = { mama: 614, kuya: 500, mika: 590 }[who], S = 1.12; g.drawImage(im, x + 200 - 500 * S, y + 225 - hy * S, CW * S, CH * S); g.restore(); g.fillStyle = INK; g.textAlign = "center"; g.font = "600 38px 'Baloo 2'"; g.fillText(names[i], x + 200, y + 484); g.textAlign = "left"; });
   return c.toDataURL("image/png");
 };
-Object.assign(window, { init, shot, sheet, names: Object.keys(SHOTS), frame, info: { total: TOTAL, fps: FPS, scale: TS, cuts: SCENES.map((c) => [c.id, c.t0]) } });
+Object.assign(window, { at: (t: number) => Math.round(toReal(t) * FPS), init, shot, sheet, names: Object.keys(SHOTS), frame, info: { total: TOTAL, fps: FPS, end: story.end, cuts: SCENES.map((c) => [c.id, c.t0]) } });

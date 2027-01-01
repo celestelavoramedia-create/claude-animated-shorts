@@ -1,9 +1,10 @@
 # Original music and sound effects, synthesised and timed from src/story.json. Usage: python3 sound.py out.wav [narration.wav]
 import json, sys, os, wave, numpy as np
-H = os.path.dirname(os.path.abspath(__file__)); J = json.load(open(H + "/../src/story.json")); K = J["scale"]; SR = 48000
-N = int((J["end"] * K) * SR); rs = np.random.RandomState(7); mus = np.zeros((N, 2)); sfx = np.zeros((N, 2)); amb = np.zeros((N, 2))
+H = os.path.dirname(os.path.abspath(__file__)); J = json.load(open(H + "/../src/story.json")); Q = json.load(open(H + "/../src/timing.json")); SR = 48000; K = J["scale"]  # Q: voice timing
+R = lambda t: float(np.interp(t, *zip(*Q["map"])))  # story time -> real seconds
+N = int(Q["end"] * SR); rs = np.random.RandomState(7); mus = np.zeros((N, 2)); sfx = np.zeros((N, 2)); amb = np.zeros((N, 2))
 def put(bus, x, t, g=1.0, pan=0.0):
-    i = int(t * K * SR);
+    i = int(R(t) * SR);
     if i >= N or i < 0: return
     x = x[:N - i] * g; bus[i:i + len(x), 0] += x * np.cos((pan + 1) * np.pi / 4) * 1.3; bus[i:i + len(x), 1] += x * np.sin((pan + 1) * np.pi / 4) * 1.3
 T = lambda d: np.arange(int(d * SR)) / SR
@@ -37,7 +38,7 @@ def heart(): t = T(.35); return np.sin(2 * np.pi * (46 + 40 * np.exp(-t * 30)) *
 t = 28.0
 while t < 38.8: g = .7 + .5 * (t - 28) / 11; put(mus, heart(), t, g); put(mus, heart(), t + .24, g * .6); t += 1.0 - .42 * (t - 28) / 11
 for a, ms in ((28, [45, 52]), (31, [46, 53]), (34, [47, 54])): put(mus, pad(ms, 3.5, .7), a, .32)
-d = 2.3 * K; x = T(d); put(mus, fade(np.sin(2 * np.pi * np.cumsum(hz(57) * 2 ** (x / d * 1.6)) / SR) * (x / d) ** 2 * (1 - .6 * (.5 + .5 * np.sin(2 * np.pi * 13 * x))), .1, .01), 36.7, .4)
+d = R(39.0) - R(36.7); x = T(d); put(mus, fade(np.sin(2 * np.pi * np.cumsum(hz(57) * 2 ** (x / d * 1.6)) / SR) * (x / d) ** 2 * (1 - .6 * (.5 + .5 * np.sin(2 * np.pi * 13 * x))), .1, .01), 36.7, .4)
 for a, ms in ((42.5, [45, 64, 60, 57]), (44.2, [41, 65, 60, 57]), (45.9, [48, 64, 60, 55]), (47.6, [43, 62, 59, 55])):
     for i, m in enumerate(ms): put(mus, piano(m), a + i * .4, .5 if i else .6, (i - 1.5) * .15)
 put(mus, piano(69, 3), 52.5, .35); put(mus, piano(64, 3), 53.1, .3)
@@ -91,7 +92,7 @@ put(sfx, clink(), 63.6, .7)
 for i in range(7): put(sfx, thud(95, .12, .6), 63.7 + i * .25, .3, -.4)
 # ---------- ambience: crickets at night, birds by day ----------
 def crickets(d): t = T(d); return fade(np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 27 * t) > 0) * (np.sin(2 * np.pi * 1.35 * t) > .1) * .05, .2, .25)
-for a, b in ((0, 5.2), (16.7, 21.6), (27.9, 36.5), (36.6, 39), (40.2, 45.3), (47.6, 54)): put(amb, crickets((b - a) * K), a, .75, .3)
+for a, b in ((0, 5.2), (16.7, 21.6), (27.9, 36.5), (36.6, 39), (40.2, 45.3), (47.6, 54)): put(amb, crickets(R(b) - R(a)), a, .75, .3)
 for a in (5.6, 6.9, 8.3, 10.6, 12.4, 21.9, 23.9, 26.4, 26.9):
     x = T(.16); put(amb, fade(np.sin(2 * np.pi * (3200 + 900 * np.sin(2 * np.pi * 14 * x)) * x) * .06, .02, .05), a, .9, rs.rand() * 1.4 - .7)
 # light room echo on music
@@ -101,6 +102,6 @@ if len(sys.argv) > 2:  # 48 kHz narration: duck the music under it
     w = wave.open(sys.argv[2]); assert w.getframerate() == SR and w.getsampwidth() == 2; q = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).mean(1) / 32768; nar = np.zeros(N); nar[:min(N, len(q))] = q[:N]
     e = np.convolve(np.abs(nar), np.ones(9600) / 9600, "same"); mus *= (1 - .6 * np.clip(e / .03, 0, 1))[:, None]
 mix = mus * .5 + sfx * .5 + amb * .8
-if nar is not None: mix = mix * .6 + nar[:, None]
+if nar is not None: mix = mix * .55 + nar[:, None]
 n = int(.45 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]; mix = np.tanh(mix * .9); mix *= .89 / np.abs(mix).max()
 w = wave.open(sys.argv[1], "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes()); w.close(); print("sound", round(N / SR, 2), "s")

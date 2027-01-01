@@ -16,8 +16,10 @@ Needs Playwright with Chromium.
 ## The animated short
 
     node frames.mjs <dir> 0.35 cuts 0.25,0.8            # check frames from every scene
-    node film.mjs out/short.mp4 1 4 [narration.wav]     # full film, 4 workers, optional 48 kHz narration
+    node film.mjs out/short.mp4 1 4 [narration.wav]     # full film, 4 workers, optional 48 kHz narration (out/narration.wav)
     CHUNKS=0,1 node film.mjs out/short.mp4 1 4          # re-render only some 48-frame pieces
 
 - `src/story.json`: line times and captions; `src/film.ts`: every scene, at times that match it
+- `audio/lines.py`: who says what, with the Tagalog pronunciation; `audio/voice.py`: speaks it in three character voices and writes `src/timing.json`, which scenes, captions, mouths and sound all follow
+- Voices: Kokoro-82M (Apache-2.0), run locally. Model: npm `kokoro-q8-shards@1.0.0` (join the parts); voice files: npm `kokoro-js@1.2.1` `voices/`
 - `audio/sound.py`: original music and sound effects (numpy)
