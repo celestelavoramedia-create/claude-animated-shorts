@@ -42,7 +42,7 @@ def pad(ch, t, d, v=48, ins="str"): [n(ins, p, t, d, v) for p in ch]
 def hit(t, ps, d=.4, v=92): [n("brass", p, t, d, v - 10) for p in ps[1:]]; [n("str", p, t, d + .15, v) for p in ps]; n("timp", 38 if ps[0] % 12 in (2, 9, 1) else 41, t, 1, v)
 def after(t, st=2.0): return math.ceil(t / st - .02) * st
 DM, FJ, EXP = ["Dm", "Gm", "A", "Dm"], ["F", "Bb", "C", "F"], ["Dm", "Bb", "F", "C"]
-warship, hiding, over, engine, dawn, final = at(0, "warship"), at(0, "hiding"), at(9, "and"), at(10, "engine"), at(11, "and"), S[15]
+warship, hiding, over, engine, dawn, final = at(0, "warship"), at(0, "from"), at(9, "and"), at(10, "engine"), at(11, "and"), S[15]
 pad([50, 57], 0, warship - .1, 40); tiptoe(0, warship - .15, DM, .9); hit(warship, [38, 50, 57, 62, 65], .4, 96); tiptoe(hiding, S[1] - .05, DM)
 march(S[1], S[2] - .05, DM, .85); tune(after(S[1] - .6, 1), [(0, 1, 74), (1, .5, 72), (1.5, .5, 70), (2, 1, 69), (3, 1, 65), (4, 1.5, 67), (5.5, .5, 65), (6, 1, 64)], "flute", 66, 0, S[2] + .2)
 pad([38, 50, 57, 62], S[2], at(2, "the", 1) - S[2], 66); [n("timp", 38, t, .5, 52) for k, t in beats(S[2], at(2, "the", 1), B)]
@@ -95,7 +95,7 @@ def sw(t, d=.7, db=-22, p=0.0): E(whoosh(d), t - d / 2, db, p)
 def horn(d, f=98): t = tt(d); return lp(sum(a * np.sin(TAU * f * k * t) for k, a in ((1, 1), (1.5, .7), (2, .5), (3, .35), (4, .15))), 900) * np.interp(t, [0, .15, d - .35, d], [0, 1, .9, 0])
 t_ = np.arange(N) / SR; swell = .65 + .35 * np.sin(TAU * t_ / 5.3) * np.sin(TAU * t_ / 8.1 + 1)
 sfx += np.stack([lp(R.standard_normal(N), 520) * swell, lp(R.standard_normal(N), 520) * np.roll(swell, ns(1.1))]) * dbg(-19)  # sea bed
-E(rustle(.5, R), .34, -24, .4)
+E(rustle(.5, R), .34, -24, .4); sw(.45, 1.0, -24); sw(warship - .2, .5, -20)
 for k in range(4): E(pop(280 + 70 * k), warship - .06 + k * .05, -19, -.5 + .3 * k)
 E(rustle(.7, R), warship - .05, -19); E(thud(), warship, -12); E(rustle(.8, R), hiding - .05, -18); sw(hiding + .1); E(drone(3.4), hiding - .2, -14, -.2)
 sw(S[1], .6, -18); E(drone(3.4, 62, 2), S[2] - .4, -12); E(X.bubbles(2.0, R, 14), at(2, "the", 1), -27); sw(at(2, "the", 1), .6, -23); E(pop(500), at(3, "so") - .22, -22); sw(at(3, "so"), .5, -25); sw(S[4] + .5, .9)

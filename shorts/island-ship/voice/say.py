@@ -4,7 +4,7 @@ import json, os, re, sys
 import numpy as np, onnx, onnxruntime as ort, soundfile as sf
 from kokoro_onnx.tokenizer import Tokenizer
 from scipy.signal import resample_poly
-L=["This island is actually a warship, and it's hiding from an entire fleet.",
+L=["Look closely. This is not an island. It's a warship, hiding from an entire fleet.",
 "It's nineteen forty-two, and a little Dutch minesweeper is trapped in the Java Sea.",
 "Japanese planes own the sky, the big warships are already at the bottom, and she's got one real gun.",
 "She can't fight them. She can't outrun them. So the crew picks option three.",
@@ -23,7 +23,7 @@ L=["This island is actually a warship, and it's hiding from an entire fleet.",
 "She was the last ship to make it out of Java.",
 "Today she's a museum in the Netherlands, and for the first time, she actually wants to be found."]
 # pause after each line (s): short inside a thought, longer before a turn
-GAP = [.38, .1, .16, .2, .42, .1, .2, .36, .12, .46, .45, .22, .1, .14, .3, .14, .3, 0]
+GAP = [0.361, .1, .16, .2, .42, .1, .2, .36, .12, .46, .45, .22, .1, .14, .3, .14, .3, 0]
 D = os.environ.get("KOKORO_DIR", "."); SR = 24000; HOP = 600
 m = onnx.load(D + "/kokoro-v1.0.onnx"); m.graph.output.append(onnx.helper.make_tensor_value_info("/encoder/Clip_output_0", onnx.TensorProto.FLOAT, None))
 S = ort.InferenceSession(m.SerializeToString()); V = np.load(D + "/voices-v1.0.bin"); tk = Tokenizer(); voice, speed = V[sys.argv[1]], float(sys.argv[2])

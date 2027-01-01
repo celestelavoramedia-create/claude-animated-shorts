@@ -97,8 +97,10 @@ const line13 = at(13, "straight"), wakeT = at(14, "sitting");
 const kick = (t: number, t0: number, a: number) => { const f = (t - t0) * 30; return f >= 0 && f < 8 ? a * (1 - f / 8) * (Math.floor(f) % 2 ? -1 : 1) : 0; };
 const SHOTS: Shot[] = [
   { a: 0, set: "sea", light: "day", az: 78, span: 24, // hook: the island blinks
-    cam: (t) => { const k = sm((t + 0.35) / 1.7), k2 = sm((t - at(0, "hiding") + 0.1) / 0.8); return { p: lerp(lerp([-5, 6.4, 46], [4, 5.0, 34], k), [4, 2.8, 41], k2), l: lerp(lerp([0.6, 5, 0], [1.7, 4.8, 0], k), [1, 11.5, -6], k2), fov: 46, roll: kick(t, at(0, "warship"), 1.8) + mix(-2, 2.5, k2) }; },
-    act: (t) => { const wt = at(0, "warship") - 0.06, ht = at(0, "hiding"), cover = t < wt ? 1 : t < ht ? 1 - 0.96 * back((t - wt) / 0.25) : 0.04 + 0.96 * sm((t - ht) / 0.4); place(0, 0, -0.92, cover, t < wt || t > ht + 0.2 ? 1 : 0, 0, 0, { flag: false });
+    cam: (t) => { const wt = at(0, "warship"), ht = at(0, "from"), man0: V = [4.2, 4.4, 7.35], push = sm((t + 0.12) / 1.25), out = sm((t - wt + 0.42) / 0.5), k2 = sm((t - ht + 0.1) / 0.8); // push in on the lookout, snap back for the reveal
+      const near: V = [man0[0] - 2.6, man0[1] + 0.5, man0[2] + 12.6 - 1.5 * t], p = lerp(lerp([-3, 6.4, 42], near, push), [4, 5.0, 34], out), l = lerp(lerp([0.6, 5, 0], [man0[0] - 0.3, man0[1] - 0.3, man0[2]], push), [1.7, 4.8, 0], out);
+      return { p: lerp(p, [4, 2.8, 41], k2), l: lerp(l, [1, 11.5, -6], k2), fov: 46, roll: kick(t, wt, 1.8) + mix(mix(-2, 1, push), 2.5, k2) }; },
+    act: (t) => { const wt = at(0, "warship") - 0.06, ht = at(0, "from"), cover = t < wt ? 1 : t < ht ? 1 - 0.96 * back((t - wt) / 0.25) : 0.04 + 0.96 * sm((t - ht) / 0.4); place(0, 0, -0.92, cover, t < wt || t > ht + 0.2 ? 1 : 0, 0, 0, { flag: false });
       const pop = back((t - 0.35) / 0.3) * (1 - sm((t - ht - 0.05) / 0.25)); if (pop > 0.02) { const p = on(8.4, deckH(8.4) + (t < wt ? 0.7 : 0) - 2.4 * (1 - pop), 1.1); man(crew(1), 4, ...p, t < wt ? "neutral" : "shock", t < wt ? { armL: BINO, armR: BINO, hold: binoc, id: "bi" } : { armL: UP, armR: UP }, 1.5); }
       if (t > wt && t < ht + 0.3) for (const [i, x] of [4.7, -5.6, -8.6].entries()) { const d = sm((t - ht) / 0.25); man(crew(i * 2), 7 + i, ...on(x, deckH(x) - 2.4 * d, 2.1), "shock", { armL: UP, armR: UP }, 1.45); }
       for (let i = 0; i < 6; i++) { bang(...on(-10 + i * 4, 3.4, 3), wt, 6); bang(...on(-10 + i * 4, 3.4, 3), ht + 0.05, 5); }
