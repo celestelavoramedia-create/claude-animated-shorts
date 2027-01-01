@@ -1,4 +1,4 @@
-# The Island That Was a Warship (67.5 s, 1080x1920, 30 fps)
+# The Island That Was a Warship (76.3 s, 1080x1920, 30 fps)
 
 True story: HNLMS *Abraham Crijnssen*, Java Sea, March 1942. Fact-checked claims and sources:
 - Last vessel to escape Java, reached Fremantle 20 March 1942: https://seapower.navy.gov.au/hmas-abraham-crijnssen and https://en.wikipedia.org/wiki/HNLMS_Abraham_Crijnssen_(1936)
@@ -8,27 +8,28 @@ True story: HNLMS *Abraham Crijnssen*, Java Sea, March 1942. Fact-checked claims
 - Dramatised, not sourced: the crew jokes, the fisherman, the sneeze, the exact reasoning of the pilots
 
 ## Voice-over
-- 00.05  This island is actually a warship, and it's hiding from an entire fleet.
-- 03.73  It's nineteen forty-two, and a little Dutch minesweeper is trapped in the Java Sea.
-- 07.80  Japanese planes own the sky, the big warships are already at the bottom, and she's got one real gun.
-- 13.38  She can't fight them. She can't outrun them. So the crew picks option three.
-- 17.06  Become an island.
-- 18.18  They row ashore, chop down half a jungle, and tie it to the deck.
-- 21.17  Whatever still looks like a ship gets a camouflage paint job.
-- 24.20  One problem. Islands don't move.
-- 26.22  So all day, they sit at anchor by the shore, and the whole crew freezes under the leaves while bombers pass overhead.
-- 31.75  One wave, one cigarette, one guy who really needs to sneeze, and it's over.
-- 35.83  Then the sun goes down, and the island starts its engine.
-- 38.80  All night, it sneaks south. And every morning, there's a brand new island that wasn't there yesterday.
-- 43.54  So why does nobody notice? You see, a pilot isn't counting islands. There are thousands.
-- 48.19  He's hunting for things nature never makes. Straight lines, and a long white wake.
-- 52.30  Leaves break up the lines. Sitting still erases the wake.
-- 55.37  And that's how, on March twentieth, a very leafy island pulls into a harbor in Australia.
-- 59.99  She was the last ship to make it out of Java.
-- 62.03  Today she's a museum in the Netherlands, and for the first time, she actually wants to be found.
+- 00.12  This island is actually a warship, and it's hiding from an entire fleet.
+- 04.43  It's nineteen forty-two, and a little Dutch minesweeper is trapped in the Java Sea.
+- 08.86  Japanese planes own the sky, the big warships are already at the bottom, and she's got one real gun.
+- 15.02  She can't fight them. She can't outrun them. So the crew picks option three.
+- 19.12  Become an island.
+- 20.48  They row ashore, chop down half a jungle, and tie it to the deck.
+- 24.02  Whatever still looks like a ship gets a camouflage paint job.
+- 27.38  One problem. Islands don't move.
+- 29.64  So all day, they sit at anchor by the shore, and the whole crew freezes under the leaves while bombers pass overhead.
+- 35.44  One wave, one cigarette, one guy who really needs to sneeze, and it's over.
+- 39.96  Then the sun goes down, and the island starts its engine.
+- 43.28  All night, it sneaks south. And every morning, there's a brand new island that wasn't there yesterday.
+- 48.70  So why does nobody notice? You see, a pilot isn't counting islands. There are thousands.
+- 54.00  He's hunting for things nature never makes. Straight lines, and a long white wake.
+- 58.74  Leaves break up the lines. Sitting still erases the wake.
+- 62.16  And that's how, on March twentieth, a very leafy island pulls into a harbor in Australia.
+- 67.38  She was the last ship to make it out of Java.
+- 69.74  Today she's a museum in the Netherlands, and for the first time, she actually wants to be found.
 
 ## Rebuild
-1. Voice (Kokoro, `am_michael`): `KOKORO_DIR=<folder with kokoro-v1.0.onnx + voices-v1.0.bin> python voice/say.py am_michael 1.32` (run in `voice/`) writes `voice.wav` + `timing.json`; picture and sound both read `timing.json`.
-2. Sound: `cd audio && python score.py` writes `mix.wav` (needs numpy, scipy).
-3. Picture: `npm i && node render.mjs video out/picture.mp4 1080 4` (needs Playwright + Chromium, ffmpeg). Finished frames are cached in `.build/frames1080`: delete them after changing `src/`. Test stills: `node render.mjs stills <dir> 432 60,500`.
-4. Mux: `ffmpeg -i out/picture.mp4 -i audio/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -movflags +faststart out/the-island-that-was-a-warship.mp4`
+1. Voice (Kokoro, `af_heart`): `cd voice && KOKORO_DIR=<folder with kokoro-v1.0.onnx + voices-v1.0.bin> python say.py af_heart 1.12` writes `voice.wav` + `timing.json` (exact word times from the model; needs onnx, onnxruntime, kokoro-onnx). Picture, sound and subtitles all read `timing.json`.
+2. Sound: `cd audio && python score.py` writes `mix.wav` (needs fluidsynth, the FluidR3 GM soundfont, ffmpeg, numpy, scipy, mido).
+3. Picture: `npm i && node render.mjs video out/picture.mp4 1080 4` (needs Playwright + Chromium, ffmpeg). Finished frames are cached in `.build/frames1080`: delete them after changing `src/` or `timing.json`. Test stills: `node render.mjs stills <dir> 432 60,500`.
+4. Subtitles: `python subs.py` writes `out/subs.ass` and an `.srt` (font: Inter Black).
+5. Final: `./final.sh` encodes frames + sound + burned-in subtitles to `out/the-island-that-was-a-warship.mp4`.

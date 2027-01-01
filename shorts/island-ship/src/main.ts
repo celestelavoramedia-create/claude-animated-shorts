@@ -5,9 +5,9 @@ import { bomber, box, canoe, cruiser, cyl, deckH, G, island, Isle, isleY, merge,
 import { bodyFront, Expr, FrontOpts, fxSplash, INK, Outfit, Pen } from "./toon";
 import { LightName, World } from "./world";
 
-export const FPS = 30, TOTAL = Math.ceil((timing.dur + 0.95) * FPS);
+export const FPS = 30, TOTAL = Math.ceil((timing.dur + 1.5) * FPS);
 const q = new URLSearchParams(location.search), W = +(q.get("w") ?? 1080), H = Math.round((W * 16) / 9);
-const span = timing.spans as [number, number, string][], words = timing.words as [string, number][][];
+const span = timing.spans as [number, number, string][], words = timing.words as [string, number, number][][];
 const S = (i: number) => span[i][0];
 /** time of the n-th word in line i that starts with s */
 const at = (i: number, s: string, n = 0) => { const m = words[i].filter((w) => w[0].toLowerCase().startsWith(s)); if (!m[n]) throw new Error(`word ${s} in ${i}`); return m[n][1]; };
@@ -134,7 +134,7 @@ const SHOTS: Shot[] = [
   { a: at(8, "and") - 0.05, set: "shore", light: "day", az: 75, span: 16, cam: (t, u) => ({ p: lerp([-9.4, 4.7, 14.6], [-6.9, 4.6, 14.6], sm(u)), l: lerp([-8.4, 3.7, 6], [-7.2, 3.7, 6], sm(u)), fov: 42, dof: 9, f: [-7, 4, 5.6], roll: 2 }), // frozen crew
     act: (t) => { place(0, 4, 0, 1, 1, 0, 0, { heave: 0.03, hide: AFT }); for (let i = 0; i < 4; i++) { const x = -9.5 + i * 1.3; man(i === 2 ? CAPT : crew(i), 70 + i, x, 2.2, 5.5 + (i % 2) * 0.35, (["nervous", "neutral", "stern", "nervous"] as Expr[])[i], { armL: UP, armR: UP, hold: branch, id: "br", look: 0.6 * Math.sin(t * 1.4 + 1) }, 1.0); drops(x, 4.3, 6.1, i); } } },
   { a: at(8, "while") - 0.05, set: "shore", light: "day", az: 80, span: 40, cam: (t, u) => ({ p: lerp([-16, 40, 34], [-10, 36, 30], u), l: [2, 0, -5], fov: 46, roll: mix(-6, -9, u) }), // bombers from above
-    act: (t) => { place(1, 1, 0.25, 1, 1, 0, 0, { heave: 0.05 }); const s = t - at(8, "bombers"); formation(5, -2 + 19 * s, 21, 4 - 3 * s, 0.15, 8.5, 0.72); } },
+    act: (t) => { place(1, 1, 0.25, 1, 1, 0, 0, { heave: 0.05 }); const s = t - at(8, "bombers"); formation(5, -6 + 16 * s, 21, 4 - 3 * s, 0.15, 8.5, 0.72); } },
   { a: S(9) - 0.05, set: "shore", light: "day", az: 75, span: 14, cam: (t, u) => { const a = at(9, "one", 1) - 0.12, b = at(9, "one", 2) - 0.12, e = at(9, "and") - 0.05, X: V = [mix(mix(-8.3, -6.75, sm((t - a) / 0.3)), -5.2, sm((t - b) / 0.3)), 4.85, 8.9]; const k = sm((t - e) / 0.35), z = b < t && t < e ? (t - b) * 0.35 : 0; return { p: lerp([X[0], X[1] - 0.15, X[2] + 2.1 - z], [-6.4, 5.0, 17.2], k), l: lerp([X[0], 3.95 - 0.05 + z * 0.12, 6], [-6.3, 3.6, 6], k), fov: 36, dof: 13, f: [X[0], 4, 5.8], roll: mix(3, -3, u) }; },
     act: (t) => { place(0, 4, 0, 1, 1, 0, 0, { heave: 0.03, hide: AFT }); const a = at(9, "one", 1), b = at(9, "one", 2), e = at(9, "and"), over = t > e - 0.04; const wv = Math.sin(t * 16);
       man(crew(0), 80, -8.3, 2.2, 5.8, over ? "shock" : "smile", { armR: over ? undefined : [[24, -4], [38 + 10 * wv, -54]], facing: over ? 1 : 0, look: over ? 1 : 0 });
