@@ -1,33 +1,38 @@
-# Claude Animated Shorts
+# Animated Shorts skill for Claude
 
-The free Claude skill from the video **"How to Make Viral Animated Shorts Using Claude (Full Workflow)"**.
+A Claude Code skill that makes 55-70 s vertical animated story shorts: 2D cartoon characters in a colourful painted 3D
+world, with ink outlines, gliding cameras, narration, music and sound effects. Everything is rendered in code with three.js
+and Remotion. No AI video generator.
 
-It makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
+## Use it
+Open this repo in Claude Code (web, desktop or terminal). The skill loads by itself from `.claude/skills/`. Then ask:
 
-Proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broughton bridge.
+> Make an animated short about the Great Emu War
 
-## What's inside
+or type `/animated-shorts` and your topic. Claude sets everything up, writes the script, and asks you to approve it before
+building the video.
+
+**In every project on your computer:** copy the skill to your personal folder:
+```bash
+cp -r .claude/skills/animated-shorts ~/.claude/skills/
+```
+
+## Make it yours
+Edit `.claude/skills/animated-shorts/SKILL.md`. The **House rules** section holds the style defaults: captions, language,
+voice, humour, sound mix, when to ask you.
+
+## What's inside `.claude/skills/animated-shorts/`
 | Path | What it is |
 |---|---|
-| `SKILL.md` | The skill: the full pipeline, every rule, every fix, and the final look values |
-| `templates/bridge/` | The full source of the bridge short: world, characters, ink, lens blur, grade, story/camera |
-| `templates/audio/` | The synthesized sound: SFX, march music, the mix with ducking and loudness |
-| `templates/scripts/` | Stills, side-by-side sheets, shot merge and frame-by-frame QA helpers |
-| `references/STYLE_BIBLE.md` | The script and visual formula measured from 20 reference shorts |
-| `references/reports/` | Seven measured reports: motion, depth, textures, characters, lighting, outlines, grade |
-| `references/frames/` | 38 full-size reference frames (540x960) to compare your frames against |
-| `references/sheets/` | 20 contact sheets, one per reference short, 60 frames each (1,200 frames) |
+| `SKILL.md` | the pipeline, rules, look values and known traps |
+| `scripts/setup.sh` | creates the `studio/` project: Remotion, Python, offline voice |
+| `templates/bridge/` | full source of the example short |
+| `templates/audio/` | synthesized effects, music and mix |
+| `templates/studio/` | project files and helper scripts |
+| `references/` | style study: measured reports and reference frames (for study only, do not publish) |
 
-## Install
-1. Copy this folder to `~/.claude/skills/cartoon-3d-short/` (clone it there, or download the ZIP).
-2. You need [Remotion](https://www.remotion.dev/) with `@remotion/three`, plus Node, Python 3 and ffmpeg.
-3. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*.
+Needs Node, Python 3, ffmpeg and curl. Final 2K renders are much faster on a computer with a graphics card.
 
-Claude then follows `SKILL.md`: topic and facts, then script, then voice, then the shot plan in `story.ts`, then stills, then renders. Agents check your frames against the reports and the frames, and you get the final 2K render and sound mix.
-
-## Notes
-- Set `REMOTION_TMP` to a folder on a big drive. Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder.
-- Story, characters and voice should always be your own. Use the references for the look, not the content.
-
-## License
-The code and docs are MIT (see `LICENSE`). The reference frames are included for style study only.
+## Credits
+Based on [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts), MIT licensed (see `LICENSE`).
+Voice: Kokoro (Apache-2.0).

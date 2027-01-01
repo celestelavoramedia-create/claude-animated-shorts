@@ -21,7 +21,9 @@ let kitP: Promise<Kit> | null = null;
 export const loadKit = () => {
   if (!kitP) {
     const loader = new GLTFLoader();
-    kitP = Promise.all(KENNEY.map((n) => loader.loadAsync(staticFile(`bridge/kenney/${n}.glb`)).then((g) => [n, g.scene] as const).catch(() => [n, null] as const)))
+    // props are optional: only ask for the files that are in public/ (undefined list = ask for all)
+    const have = (window as unknown as { remotion_staticFiles?: { name: string }[] }).remotion_staticFiles?.map((f) => f.name);
+    kitP = Promise.all(KENNEY.filter((n) => !have || have.includes(`bridge/kenney/${n}.glb`)).map((n) => loader.loadAsync(staticFile(`bridge/kenney/${n}.glb`)).then((g) => [n, g.scene] as const).catch(() => [n, null] as const)))
       .then((list) => Object.fromEntries(list.filter((e) => e[1]).map(([n, s]) => [n, s!])) as Kit);
   }
   return kitP;
