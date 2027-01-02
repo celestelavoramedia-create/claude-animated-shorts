@@ -1,7 +1,7 @@
 # Generated voices (Kokoro-82M, Apache-2.0) for Bea, Lola and the rider, and the film timing that fits them.
 # python voice.py <kokoro.onnx> <voices dir>   needs numpy onnxruntime kokoro-onnx ffmpeg; writes out/narration.wav and src/timing.json
-import json, os, subprocess, sys, wave, numpy as np, onnxruntime as ort, importlib.util
-H = os.path.dirname(os.path.abspath(__file__)); SR = 48000; S = json.load(open(H + "/../src/story.json")); ls = S["lines"]; FPS = S["fps"]
+import os, json, subprocess, sys, wave, numpy as np, onnxruntime as ort, importlib.util
+from track import build, H, SR, ls
 V = json.load(open(os.path.dirname(importlib.util.find_spec("kokoro_onnx").origin) + "/config.json"))["vocab"]; net = ort.InferenceSession(sys.argv[1])
 vf = lambda n: np.fromfile(f"{sys.argv[2]}/{n}.bin", np.float32).reshape(-1, 1, 256)
 CAST = {"bea": (.7 * vf("af_heart") + .3 * vf("af_bella"), .95, .4, 1.0), "lola": (.75 * vf("ef_dora") + .25 * vf("bf_emma"), .80, -2.6, 1.05), "rider": (.7 * vf("em_alex") + .3 * vf("pm_alex"), .90, -.2, 1.0)}  # blend, speed, semitones, level
@@ -29,21 +29,6 @@ def speak(who, ph, i):
     if ph.rstrip("?.,… ")[-1] in "aɑːoi":  # a line ending in a vowel: cut the breath hiss the model adds after it
         lo = np.array([np.abs(np.fft.rfft(x[k:k + 960]))[2:60].sum() for k in range(0, len(x) - 960, 480)]); k = np.where(lo > .09 * lo.max())[0][-1] * 480 + 1600; x = x[:min(len(x), k)].copy(); m = min(2400, len(x)); x[-m:] *= np.linspace(1, 0, m)
     return x / np.sqrt((x[np.abs(x) > .02] ** 2).mean()) * .13 * lv * c
-t, L, place = 0.0, [], []
-for i, l in enumerate(ls):
-    t += l["gap"]; s = t; caps = []
-    for g, ph, pause in P.get(i, []):
-        x = speak(l["who"], ph, i); d = len(x) / SR; n = [sum(c.isalnum() for c in l["c"][j]) + 1 for j in g]; u = t
-        for w in n: caps.append(round(u, 3)); u += d * w / sum(n)
-        place.append((t, l["who"], l.get("cam", 0), x)); t += d + pause
-    t += l.get("hold", 0); assert len(caps) == len(l["c"]), i; L.append({"s": round(s, 3), "e": round(t, 3), "caps": caps})
-end = t + .6; N = int(end * SR); out = np.zeros(N); env = {w: np.zeros(int(end * FPS) + 2) for w in CAST}
-for a, who, cam, x in place:
-    i = int(a * SR); x = x[:N - i]; out[i:i + len(x)] += x
-    if cam:
-        r = np.sqrt(np.convolve(x ** 2, np.ones(1600) / 1600, "same"))
-        for f in range(int(a * FPS), min(len(env[who]), int((a + len(x) / SR) * FPS) + 1)): env[who][f] = max(env[who][f], min(1, r[min(len(r) - 1, max(0, int((f / FPS - a) * SR)))] / .2))
-rm = np.zeros(N)
-for d, g in ((.019, .09), (.037, .06), (.058, .04)): n = int(d * SR); rm[n:] += out[:-n] * g
-out = np.clip(out + rm, -.98, .98); os.makedirs(H + "/../out", exist_ok=True); w = wave.open(H + "/../out/narration.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes()); w.close()
-json.dump({"end": round(end, 3), "lines": L, "env": {k: [round(float(x), 2) for x in v] for k, v in env.items()}}, open(H + "/../src/timing.json", "w")); print("total", round(end, 1), [(i, q["s"], round(q["e"] - q["s"], 1)) for i, q in enumerate(L)])
+def unit(i, g, ph, pause):  # captions share a phrase by length
+    x = speak(ls[i]["who"], ph, i); n = np.array([sum(c.isalnum() for c in ls[i]["c"][j]) + 1 for j in g]); return x, (np.r_[0, np.cumsum(n)[:-1]] / n.sum() * len(x) / SR).tolist(), pause
+build({i: [unit(i, *q) for q in u] for i, u in P.items()}, 1.0)
