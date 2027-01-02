@@ -7,6 +7,7 @@ def put(bus, x, t, g=1.0, pan=0.0):
     i = int(R(t) * SR);
     if i >= N or i < 0: return
     x = x[:N - i] * g; bus[i:i + len(x), 0] += x * np.cos((pan + 1) * np.pi / 4) * 1.3; bus[i:i + len(x), 1] += x * np.sin((pan + 1) * np.pi / 4) * 1.3
+def smooth(x, n): c = np.cumsum(np.r_[np.zeros(n // 2 + 1), x, np.zeros(n - n // 2 - 1)]); return np.r_[c[n - 1:n], c[n:] - c[:-n]][:len(x)] / n  # running mean
 T = lambda d: np.arange(int(d * SR)) / SR
 noise = lambda d: rs.randn(int(d * SR))
 def band(x, lo, hi):
@@ -23,30 +24,22 @@ def guitar(m, d=2.4):
         e = min(n, i + L - 1); s = o[i - L:e - L]; q = o[i - L + 1:e - L + 1]; o[i:e] = (.5 * s + .5 * q[:e - i]) * .997
     return fade(o, .001, .3) * .5
 def pad(ms, d, trem=0): t = T(d); x = sum(np.sin(2 * np.pi * hz(m) * r * t + p) * a for m in ms for r, p, a in ((1, 0, 1), (1.004, 1, .7), (2.001, 2, .25), (.5, 0, .4))); return fade(x * (1 - trem * (.5 + .5 * np.sin(2 * np.pi * 9 * t))) / (len(ms) * 2), .5, .7)
-# ---------- music ----------
-def riff(t0, t1, seq, step, g=.5):
-    t, i = t0, 0
-    while t < t1:
-        if seq[i % len(seq)] is not None: put(mus, pizz(seq[i % len(seq)]), t, g, -.2 if i % 2 else .2)
-        t += step; i += 1
-riff(0, 14.2, [45, None, 57, 60, None, 59, 57, None, 44, None, 56, 59, None, 57, 56, None], .27); put(mus, pad([45, 52, 60], 5.2 * K + 1), 0, .3); put(mus, pad([41, 53, 57], 6.5), 5.3, .2); put(mus, pad([40, 52, 56], 4), 11.2, .2)
-put(mus, pad([45, 51, 57], 2.6, .5), 14.3, .5); riff(16.7, 24.8, [57, 60, 64, 60, 56, 59, 64, 59], .36, .4); put(mus, pad([45, 57, 64], 5), 16.7, .22); put(mus, pad([44, 56, 62], 4.6), 20.6, .22)
-def tick(): t = T(.05); return np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 120) * .4
-for i in range(30): put(mus, tick(), i * .5, .22, .5 if i % 2 else -.5)
-# heartbeat and rising tension into PAK, then nothing
-def heart(): t = T(.35); return np.sin(2 * np.pi * (46 + 40 * np.exp(-t * 30)) * t) * np.exp(-t * 13)
-t = 28.0
-while t < 38.8: g = .7 + .5 * (t - 28) / 11; put(mus, heart(), t, g); put(mus, heart(), t + .24, g * .6); t += 1.0 - .42 * (t - 28) / 11
-for a, ms in ((28, [45, 52]), (31, [46, 53]), (34, [47, 54])): put(mus, pad(ms, 3.5, .7), a, .32)
-d = R(39.0) - R(36.7); x = T(d); put(mus, fade(np.sin(2 * np.pi * np.cumsum(hz(57) * 2 ** (x / d * 1.6)) / SR) * (x / d) ** 2 * (1 - .6 * (.5 + .5 * np.sin(2 * np.pi * 13 * x))), .1, .01), 36.7, .4)
-for a, ms in ((42.5, [45, 64, 60, 57]), (44.2, [41, 65, 60, 57]), (45.9, [48, 64, 60, 55]), (47.6, [43, 62, 59, 55])):
-    for i, m in enumerate(ms): put(mus, piano(m), a + i * .4, .5 if i else .6, (i - 1.5) * .15)
-put(mus, piano(69, 3), 52.5, .35); put(mus, piano(64, 3), 53.1, .3)
-riff(54.1, 55.85, [60, 64, 67, 64], .24, .42); riff(57.0, 58.7, [62, 65, 69, 65], .24, .4)
-CH = [(48, 55, 60, 64, 67), (43, 55, 59, 62, 67), (45, 57, 60, 64, 69), (41, 53, 57, 60, 65), (48, 55, 60, 64, 72)]
-for c, a in zip(CH, (59.0, 60.5, 61.9, 63.1, 64.2)):
-    for i, m in enumerate(c): put(mus, guitar(m), a + i * (.045 if a > 64 else .22), .55, (i - 2) * .2)
-    put(mus, pad(c[1:4], 1.9), a, .26)
+# ---------- music: slow fingerpicked guitar over soft pads, one lullaby-like progression ----------
+def putr(bus, x, r, g=1.0, pan=0.0):  # at real seconds
+    i = int(r * SR); x = x[:max(0, N - i)] * g; bus[i:i + len(x), 0] += x * np.cos((pan + 1) * np.pi / 4) * 1.3; bus[i:i + len(x), 1] += x * np.sin((pan + 1) * np.pi / 4) * 1.3
+AM, FM, C_, G_, EM, DM = (45, 52, 57, 60, 64), (41, 53, 57, 60, 64), (48, 55, 60, 64, 67), (43, 50, 59, 62, 67), (40, 52, 55, 59, 64), (50, 57, 60, 65, 69)
+END = Q["end"]; HIT, AFTER, WARM = R(38.3), R(40.6), R(58.9); BAR = 4.2; r, b = 0.0, 0
+soft = lambda x: band(x, 40, 1800)
+while r < END - 1.5:
+    c = ((AM, FM, C_, G_) if r < HIT else (AM, EM, FM, C_) if r < WARM else (C_, G_, AM, FM))[b % 4]
+    if r > END - 2 * BAR: c = C_
+    for n, (m, off) in enumerate(zip((c[0], c[2], c[3], c[4], c[3], c[2]), range(6))):
+        at = r + off * BAR / 6
+        if HIT - .2 < at < AFTER: continue  # silence around the hit
+        putr(mus, soft(guitar(m, 3.2)), at, .62 if n == 0 else .44, (n % 3 - 1) * .25)
+    if not HIT - 3.5 < r < AFTER: putr(mus, pad(c[1:4], BAR + 1.2), r, .3)
+    if AFTER < r: putr(mus, soft(piano(c[4] + 12, 3.5)), r + BAR / 3, .2, .3)
+    r += BAR; b += 1
 # ---------- sound effects ----------
 def thud(f=70, d=.35, n=.5): t = T(d); return np.sin(2 * np.pi * (f + f * np.exp(-t * 35)) * t) * np.exp(-t * 14) + n * band(noise(d), 80, 900) * np.exp(-t * 28)
 def step(): return thud(85, .16, .7) * .35
@@ -80,8 +73,8 @@ for i in range(3): put(sfx, step(), 34.3 + i * .3, .6, .5)
 for i in range(9): put(sfx, thud(95, .12, .6), 34.6 + i * .24, .3, -.3)
 put(sfx, creak(), 36.6, 1, .4)
 for i in range(4): put(sfx, step(), 36.9 + i * .43, .9, .3)
-put(sfx, whoosh(.32, 300, 5000), 38.7, 1.6)
-put(sfx, ring((410, 873, 1290, 1985, 2870, 4120), 1.9, 2.6) * .55, 39.0, 1.5); put(sfx, thud(60, .5, 1.5), 39.0, 1.6)
+put(sfx, whoosh(.5, 250, 2200), 38.65, .8)
+put(sfx, ring((410, 873, 1290, 1985, 2870, 4120), 1.9, 2.6) * .55, 39.0, .5); put(sfx, thud(60, .5, .6), 39.0, .8)
 for i in range(9): put(sfx, band(noise(.14), 900, 6000) * np.exp(-T(.14) * 30), 39.35 + i * .09 + rs.rand() * .05, .45, rs.rand() * 1.6 - .8)
 for i, f in enumerate((1760, 2093, 1976, 2349)): put(sfx, ring((f,), .2, 18) * .2, 39.5 + i * .12, .5)
 for i in range(4): put(sfx, step(), 45.4 + i * .37, .8)
@@ -100,8 +93,8 @@ for dly, g in ((.061, .22), (.113, .15), (.171, .1)): n = int(dly * SR); mus[n:]
 nar = None
 if len(sys.argv) > 2:  # 48 kHz narration: duck the music under it
     w = wave.open(sys.argv[2]); assert w.getframerate() == SR and w.getsampwidth() == 2; q = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).mean(1) / 32768; nar = np.zeros(N); nar[:min(N, len(q))] = q[:N]
-    e = np.convolve(np.abs(nar), np.ones(9600) / 9600, "same"); mus *= (1 - .6 * np.clip(e / .03, 0, 1))[:, None]
-mix = mus * .5 + sfx * .5 + amb * .8
-if nar is not None: mix = mix * .55 + nar[:, None]
-n = int(.45 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]; mix = np.tanh(mix * .9); mix *= .89 / np.abs(mix).max()
+    e = smooth(np.abs(nar), 9600); mus *= (1 - .45 * np.clip(smooth(e, 24000) / .03, 0, 1))[:, None]
+sfx = np.stack([band(sfx[:, c], 30, 5000) for c in (0, 1)], 1); mix = mus * .75 + sfx * .3 + amb * .7
+if nar is not None: mix = mix * float(os.environ.get("BED", .28)) + nar[:, None]
+n = int(2.2 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]; mix = np.tanh(mix * .9); mix *= .89 / np.abs(mix).max()
 w = wave.open(sys.argv[1], "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes()); w.close(); print("sound", round(N / SR, 2), "s")

@@ -51,11 +51,10 @@ const place = (q: Put, i: number) => {
   m.castShadow = !(q.who === "art" && ["burst", "phone", "panFg"].includes(q.art!.k));
   const w = (q.blob ?? 1) * 0.95 * k; b.visible = !q.flat && !(q.who === "art" && q.art!.k !== "sack" && q.art!.k !== "plateDown"); b.scale.set(w, w, 1); b.position.set(q.at[0], q.at[1] + 0.006, q.at[2] + 0.02);
 };
-const INT = /* deterministic shake */ (n: number, k: number) => { const x = Math.sin(n * 91.7 + k * 47.3) * 43758.5; return (x - Math.floor(x)) * 2 - 1; };
 const draw = (s: Shot, w: number, h: number, n = 0) => {
   for (const c of slots) if (c) c.m.visible = c.b.visible = false;
   if (R.domElement.width !== w || R.domElement.height !== h) { R.setSize(w, h, false); comp.setSize(w, h, false); } U.uPx.value = h / 1920;
-  cam.aspect = w / h; cam.fov = s.fov; cam.position.set(...s.pos); cam.up.set(Math.sin(((s.roll ?? 0) * Math.PI) / 180), Math.cos(((s.roll ?? 0) * Math.PI) / 180), 0); cam.lookAt(...s.look); if (s.shake) { cam.rotateX(INT(n, 1) * 0.02 * s.shake); cam.rotateY(INT(n, 2) * 0.02 * s.shake); } cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  cam.aspect = w / h; cam.fov = s.fov; cam.position.set(...s.pos); cam.up.set(Math.sin(((s.roll ?? 0) * Math.PI) / 180), Math.cos(((s.roll ?? 0) * Math.PI) / 180), 0); cam.lookAt(...s.look); if (s.shake) { cam.rotateX(Math.sin(n * 0.9) * 0.004 * s.shake); cam.rotateY(Math.sin(n * 0.7 + 1) * 0.004 * s.shake); } cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const P = PRESETS[s.light]; applyPreset(P, W.sky, W.scene); const d = new THREE.Vector3(...(s.dir ?? P.dir)).normalize(); W.key.target.position.set(0, 1, 1); W.key.position.copy(d).multiplyScalar(34).add(W.key.target.position); W.key.target.updateMatrixWorld();
   U.uB0.value.set(...(s.b0?.at ?? [0, 0, 0])); U.uB0c.value.set(...(s.b0?.c ?? [0, 0, 0])); U.uB1.value.set(...(s.b1?.at ?? [0, 0, 0])); U.uB1c.value.set(...(s.b1?.c ?? [0, 0, 0])); U.uBr.value.set(s.b0?.r ?? 1, s.b1?.r ?? 1); U.cB.value = s.cB ?? 1;
   (W.bulb.material as THREE.MeshBasicMaterial).color.setRGB(...((s.bulbOn ? [6, 4, 1.9] : [0.5, 0.48, 0.42]) as [number, number, number]));
@@ -70,16 +69,21 @@ const shot = async (name: string, w: number, h: number) => { draw(SHOTS[name], w
 // ---------------- captions (painted over the finished frame) ----------------
 const FPS = story.fps, TOTAL = Math.round(timing.end * FPS); let out: HTMLCanvasElement;
 const caption = (g: CanvasRenderingContext2D, t: number) => {
-  const li = (story.lines as { t: number[] }[]).findIndex((q, i, all) => t >= q.t[0] - 0.04 && t < Math.min(q.t[1] + 0.2, (all[i + 1]?.t[0] ?? 99) - 0.04)); if (li < 0) return; const l = story.lines[li] as { t: number[]; c: string[]; y?: boolean; cy?: number };
+  const r = toReal(t), win = Object.values(timing.lines), li = win.findIndex((q, i) => r >= toReal(q[0]) - 0.04 && r < Math.min(toReal(q[1]) + 0.35, i + 1 < win.length ? toReal(win[i + 1][0]) - 0.04 : 999)); if (li < 0) return; const l = { ...(story.lines[li] as { c: string[]; y?: boolean; cy?: number }), t: win[li] };
   const len = l.c.map((c) => c.replace(/[^\p{L}\d]/gu, "").length + 3), sum = len.reduce((a, b) => a + b, 0); let a = l.t[0], i = 0; const st = (timing.caps as Record<string, number[]>)[li]; if (st) { while (i < st.length - 1 && t >= st[i + 1]) i++; a = st[i]; } else for (; i < l.c.length - 1; i++) { const d = ((l.t[1] - l.t[0]) * len[i]) / sum; if (t < a + d) break; a += d; }
-  const x = t < 0.2 ? 1 : Math.min(1, Math.max(0.35, (t - a) / 0.12 + 0.35)), k = 0.9 + 0.1 * x + (x < 1 ? 0.03 : 0); g.save(); g.translate(540, l.cy ?? 1400); g.scale(k, k); g.globalAlpha = x; g.textAlign = "center"; g.textBaseline = "middle"; let z = 88; g.font = `${z}px 'Lilita One'`; const w = g.measureText(l.c[i]).width; if (w > 940) { z *= 940 / w; g.font = `${z}px 'Lilita One'`; }
+  const x = t < 0.2 ? 1 : Math.min(1, Math.max(0, (toReal(t) - toReal(a)) / 0.3 + 0.1)), k = 1; g.save(); g.translate(540, l.cy ?? 1400); g.scale(k, k); g.globalAlpha = x; g.textAlign = "center"; g.textBaseline = "middle"; let z = 88; g.font = `${z}px 'Lilita One'`; const w = g.measureText(l.c[i]).width; if (w > 940) { z *= 940 / w; g.font = `${z}px 'Lilita One'`; }
   g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.lineWidth = 20; g.strokeStyle = "#1b1020"; g.strokeText(l.c[i], 0, 0); g.shadowColor = "transparent"; g.fillStyle = l.y ? "#ffd23f" : "#ffffff"; g.fillText(l.c[i], 0, 0); g.restore();
 };
 const frame = (n: number, k = 1, q = 0.93) => {
-  const t = toStory(n / FPS), sc = sceneAt(t), s = sc.f(t, t - sc.t0); draw(s, Math.round(1080 * k), Math.round(1920 * k), n);
-  if (!out) out = document.createElement("canvas"); if (out.width !== R.domElement.width) { out.width = R.domElement.width; out.height = R.domElement.height; } const g = out.getContext("2d")!; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(R.domElement, 0, 0); g.setTransform(k, 0, 0, k, 0, 0);
-  if (s.dark) { g.fillStyle = `rgba(24,14,40,${s.dark})`; g.fillRect(0, 0, 1080, 1920); } if (s.flash && s.flash > 0.02) { g.fillStyle = `rgba(255,255,255,${s.flash})`; g.fillRect(0, 0, 1080, 1920); }
-  caption(g, t); const o = Math.max(0, (t - (story.end - 0.45)) / 0.45); if (o > 0) { g.fillStyle = `rgba(12,6,16,${o})`; g.fillRect(0, 0, 1080, 1920); }
+  const r = n / FPS, t = toStory(r), w = Math.round(1080 * k), h = Math.round(1920 * k);
+  if (!out) out = document.createElement("canvas"); if (out.width !== w) { out.width = w; out.height = h; } const g = out.getContext("2d")!;
+  const paint = (sc: (typeof SCENES)[number], a: number) => { const s = sc.f(t, t - sc.t0); draw(s, w, h, n); g.globalAlpha = a; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(R.domElement, 0, 0); g.setTransform(k, 0, 0, k, 0, 0);
+    if (s.dark) { g.fillStyle = `rgba(24,14,40,${s.dark})`; g.fillRect(0, 0, 1080, 1920); } if (s.flash && s.flash > 0.02) { g.fillStyle = `rgba(255,244,225,${s.flash * 0.35})`; g.fillRect(0, 0, 1080, 1920); } g.globalAlpha = 1; };
+  // soft dissolve across every cut; both scenes keep moving underneath (the hit itself stays nearly immediate)
+  const i = SCENES.indexOf(sceneAt(t)); let from = i, to = i, mix = 1;
+  for (const c of [i, i + 1]) { const q = SCENES[c]; if (!c || !q) continue; const half = q.id === "pak" ? 0.07 : 0.3, x = (r - toReal(q.t0) + half) / (2 * half); if (x > 0 && x < 1) { from = c - 1; to = c; mix = x * x * (3 - 2 * x); } }
+  paint(SCENES[from], 1); if (to !== from) paint(SCENES[to], mix);
+  caption(g, t); const o = Math.max(0, (n / FPS - (timing.end - 1.4)) / 1.3); if (o > 0) { g.fillStyle = `rgba(12,6,16,${o})`; g.fillRect(0, 0, 1080, 1920); }
   return out.toDataURL("image/jpeg", q);
 };
 /** flat sheets on paper (no 3D) for character approval */

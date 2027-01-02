@@ -1,6 +1,6 @@
 {
   "note": "Seconds before 'scale'. Change line times here (or replace them with the real narration times) and the captions, scenes and sound follow.",
-  "fps": 24, "scale": 0.925, "end": 65.3,
+  "fps": 30, "scale": 0.925, "end": 65.3,
   "lines": [
     { "t": [0.0, 2.0], "c": ["May magnanakaw", "sa tindahan namin."] },
     { "t": [2.2, 5.1], "c": ["Pero walang nawawala…", "nadadagdagan pa."] },

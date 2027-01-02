@@ -4,15 +4,16 @@ import type { Put } from "./main";
 import type { Face, Pose, P2 } from "./people";
 import { F } from "./dims";
 import story from "./story.json";
-import timing from "./timing.json";
+import timingJson from "./timing.json";
+const timing = timingJson as { end: number; map: number[][]; env: Record<"mika" | "mama" | "kuya", number[]> };
 /** story time <-> real seconds of the recorded voices (piecewise linear, from audio/voice.py) */
 const conv = (x: number, i: 0 | 1) => { const m = timing.map; let k = 1; while (k < m.length - 1 && x > m[k][i]) k++; const a = m[k - 1], b = m[k], d = b[i] - a[i]; return a[1 - i] + (d ? ((x - a[i]) / d) * (b[1 - i] - a[1 - i]) : 0); };
 export const toReal = (t: number) => conv(t, 0), toStory = (r: number) => conv(r, 1);
 type V = [number, number, number];
 const cl = (x: number) => Math.max(0, Math.min(1, x));
 const e = (t: number, a: number, b: number) => { const x = cl((t - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
-/** overshoot ease for snappy moves */
-const pop = (t: number, a: number, d = 0.3) => { const x = cl((t - a) / d); return x === 0 ? 0 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; };
+/** soft move that settles without a bounce */
+const pop = (t: number, a: number, d = 0.3) => e(t, a, a + d * 1.8);
 const L = (a: number, b: number, k: number) => a + (b - a) * k;
 const L2 = (a: P2, b: P2, k: number): P2 => [L(a[0], b[0], k), L(a[1], b[1], k)];
 const LV = (a: V, b: V, k: number): V => [L(a[0], b[0], k), L(a[1], b[1], k), L(a[2], b[2], k)];
