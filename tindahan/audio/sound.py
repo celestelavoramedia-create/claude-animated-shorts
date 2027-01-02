@@ -58,9 +58,12 @@ def play(a, b, hook, chords, mode):
             if q == 4: putr(mus, snap(), r, .2, -.3)
             if mode == "warm" and q == 0: putr(mus, pad(bar[1], 8 * e + .8), r, .24)
         k += 1
-play(0, SNEAK, HOOK, MINOR, "play"); play(SNEAK, HIT, HOOK, MINOR, "sneak"); play(AFTER, WARM, HOOK, MINOR, "sad")
-LAST = WARM + int((END - 3.4 - WARM) / (8 * E8)) * 8 * E8; play(WARM, LAST, HOOK_MAJ, MAJOR, "warm")
-for n, m in enumerate((48, 55, 60, 64, 67, 72)): putr(mus, soft(guitar(m, 4), 2600), LAST + n * .07, .5); putr(mus, kalimba(m + 12, 3), LAST + n * .07, .25 if n > 2 else 0)
+sys.path.insert(0, H + "/../../shared"); from strings import score; STR = os.environ.get("SCORE", "strings") == "strings"  # SCORE=hook: the earlier melody
+if STR: score(lambda x, r, g, p: putr(mus, x, r, g, p), [(0, SNEAK * .55, "sparse"), (SNEAK * .55, SNEAK, "warm"), (SNEAK, HIT, "hush"), (AFTER, R(45.3), "sparse"), (R(45.3), END - 4, "swell")], END - 4)
+else:
+    play(0, SNEAK, HOOK, MINOR, "play"); play(SNEAK, HIT, HOOK, MINOR, "sneak"); play(AFTER, WARM, HOOK, MINOR, "sad")
+    LAST = WARM + int((END - 3.4 - WARM) / (8 * E8)) * 8 * E8; play(WARM, LAST, HOOK_MAJ, MAJOR, "warm")
+    for n, m in enumerate((48, 55, 60, 64, 67, 72)): putr(mus, soft(guitar(m, 4), 2600), LAST + n * .07, .5); putr(mus, kalimba(m + 12, 3), LAST + n * .07, .25 if n > 2 else 0)
 # ---------- sound effects ----------
 def thud(f=70, d=.35, n=.5): t = T(d); return np.sin(2 * np.pi * (f + f * np.exp(-t * 35)) * t) * np.exp(-t * 14) + n * band(noise(d), 80, 900) * np.exp(-t * 28)
 def step(): return thud(85, .16, .7) * .35

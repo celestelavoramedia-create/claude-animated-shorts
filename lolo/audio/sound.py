@@ -58,9 +58,12 @@ def play(a, b, mel, ch, mode):
                 for n, c in enumerate(tr): put(mus, soft(guitar(c, 1.5)), r + n * .012, .22, (n - 1) * .3)
                 put(mus, shaker(), r, .14, .4)
         k += 1
-play(.05, cap(3, 1), HM, DM, "box"); play(mid(4), mid(8), HM, DM, "box"); play(mid(8) + .4, KNOCK - .3, HM, DM, "bare"); play(OPEN + 1.9, mid(12), HM, DM, "bare"); play(mid(12), cap(14, 2), HM, DM, "piano")
-LAST = LAUGH + int((END - 4.2 - LAUGH) / (6 * E8)) * 6 * E8; play(LAUGH, LAST, HJ, FM, "warm")
-for n, m in enumerate((41, 53, 60, 65, 69, 72, 77)): put(mus, soft(guitar(m, 4.2), 2600), LAST + n * .09, .5); put(mus, box(m + 12, 3.5), LAST + n * .09, .2 if n > 3 else 0)
+sys.path.insert(0, H + "/../../shared"); from strings import score; STR = os.environ.get("SCORE", "strings") == "strings"  # SCORE=hook: the earlier melody
+if STR: score(lambda x, r, g, p: put(mus, x, r, g, p), [(.05, cap(3, 1), "sparse"), (mid(4), mid(8), "warm"), (mid(8) + .4, KNOCK - .3, "hush"), (OPEN + 1.9, mid(12), "hush"), (mid(12), LAUGH, "warm"), (LAUGH, END - 4.2, "swell")], END - 4.2)
+else:
+    play(.05, cap(3, 1), HM, DM, "box"); play(mid(4), mid(8), HM, DM, "box"); play(mid(8) + .4, KNOCK - .3, HM, DM, "bare"); play(OPEN + 1.9, mid(12), HM, DM, "bare"); play(mid(12), cap(14, 2), HM, DM, "piano")
+    LAST = LAUGH + int((END - 4.2 - LAUGH) / (6 * E8)) * 6 * E8; play(LAUGH, LAST, HJ, FM, "warm")
+    for n, m in enumerate((41, 53, 60, 65, 69, 72, 77)): put(mus, soft(guitar(m, 4.2), 2600), LAST + n * .09, .5); put(mus, box(m + 12, 3.5), LAST + n * .09, .2 if n > 3 else 0)
 # ---------- sound effects ----------
 def thud(f=70, d=.35, n=.5): t = T(d); return np.sin(2 * np.pi * (f + f * np.exp(-t * 35)) * t) * np.exp(-t * 14) + n * band(noise(d), 80, 900) * np.exp(-t * 28)
 def step(): return thud(85, .16, .7) * .35
