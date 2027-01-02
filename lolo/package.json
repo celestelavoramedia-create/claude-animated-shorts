@@ -1,0 +1,7 @@
+{
+  "name": "nag-reply-si-lolo",
+  "private": true,
+  "type": "module",
+  "scripts": { "stills": "node render.mjs" },
+  "dependencies": { "@fontsource/baloo-2": "^5.0.0", "@fontsource/lilita-one": "^5.0.0", "esbuild": "^0.24.0", "postprocessing": "^6.36.0", "three": "0.170.0" }
+}
