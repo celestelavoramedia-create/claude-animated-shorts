@@ -14,7 +14,7 @@ L=[(0,"mika",0,"maj maɡnanˈakaw sa tindˈahan nˈamin.","May magnanakaw sa tin
 (13,"mika",0,"ˈat aŋ ˈaso nˈamin? hindˈi tumahˈol.","At ang aso namin? Hindi tumahol."),
 (14,"mika",0,"pumˈasok aŋ lalˈakiŋ nakatakˈip aŋ mukhˈa…","Pumasok ang lalaking nakatakip ang mukha."),
 (15,"mika",1,"kˈuja?! nasa dubˈaj ka, dˈiba?","Kuya? Nasa Dubai ka, 'di ba?"),
-(16,"kuya",1,"walˈoŋ buwˈan na akˈoŋ walˈaŋ tɾabˈaho.","Walong buwan na akong walang trabaho."),(16,"mika",0,"bulˈoŋ nijˈa.","Bulong niya."),
+(16,"kuya",1,"walˈoŋ buwˈan na akˈoŋ walˈaŋ tɾabˈaho.","Walong buwan na akong walang trabaho."),
 (17,"kuya",1,"naɡkokonstɾˈakʃon laŋ akˈo sa kabilˈaŋ bˈajan.","Nagko-construction lang ako sa kabilang bayan."),
 (18,"kuya",1,"hʊwˈɑːɡ moŋ sabˈihin kaj mˈama.","Huwag mong sabihin kay Mama."),
 (19,"mika",0,"bumukˈas aŋ ˈilaw. si mˈama. maj hˈawak na plˈato.","Bumukas ang ilaw. Si Mama. May hawak na plato."),

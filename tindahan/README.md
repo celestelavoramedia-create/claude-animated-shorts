@@ -21,5 +21,6 @@ Needs Playwright with Chromium.
 
 - `src/story.json`: line times and captions; `src/film.ts`: every scene, at times that match it
 - `audio/lines.py`: who says what, with the Tagalog pronunciation; `audio/voice.py`: speaks it in three character voices and writes `src/timing.json`, which scenes, captions, mouths and sound all follow
+- `audio/recorded.py`: the same job for a recorded human reading: cuts it into story order, trims pauses, writes `src/timing.json` (current version; the recording itself is not in the repository)
 - Voices: Kokoro-82M (Apache-2.0), run locally. Model: npm `kokoro-q8-shards@1.0.0` (join the parts); voice files: npm `kokoro-js@1.2.1` `voices/`
 - `audio/sound.py`: original music and sound effects (numpy)
