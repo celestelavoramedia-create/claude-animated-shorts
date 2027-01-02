@@ -24,22 +24,43 @@ def guitar(m, d=2.4):
         e = min(n, i + L - 1); s = o[i - L:e - L]; q = o[i - L + 1:e - L + 1]; o[i:e] = (.5 * s + .5 * q[:e - i]) * .997
     return fade(o, .001, .3) * .5
 def pad(ms, d, trem=0): t = T(d); x = sum(np.sin(2 * np.pi * hz(m) * r * t + p) * a for m in ms for r, p, a in ((1, 0, 1), (1.004, 1, .7), (2.001, 2, .25), (.5, 0, .4))); return fade(x * (1 - trem * (.5 + .5 * np.sin(2 * np.pi * 9 * t))) / (len(ms) * 2), .5, .7)
-# ---------- music: slow fingerpicked guitar over soft pads, one lullaby-like progression ----------
+# ---------- music: one original hook melody, heard four ways (playful, sneaking, sad piano, warm) ----------
 def putr(bus, x, r, g=1.0, pan=0.0):  # at real seconds
     i = int(r * SR); x = x[:max(0, N - i)] * g; bus[i:i + len(x), 0] += x * np.cos((pan + 1) * np.pi / 4) * 1.3; bus[i:i + len(x), 1] += x * np.sin((pan + 1) * np.pi / 4) * 1.3
-AM, FM, C_, G_, EM, DM = (45, 52, 57, 60, 64), (41, 53, 57, 60, 64), (48, 55, 60, 64, 67), (43, 50, 59, 62, 67), (40, 52, 55, 59, 64), (50, 57, 60, 65, 69)
-END = Q["end"]; HIT, AFTER, WARM = R(38.3), R(40.6), R(58.9); BAR = 4.2; r, b = 0.0, 0
-soft = lambda x: band(x, 40, 1800)
-while r < END - 1.5:
-    c = ((AM, FM, C_, G_) if r < HIT else (AM, EM, FM, C_) if r < WARM else (C_, G_, AM, FM))[b % 4]
-    if r > END - 2 * BAR: c = C_
-    for n, (m, off) in enumerate(zip((c[0], c[2], c[3], c[4], c[3], c[2]), range(6))):
-        at = r + off * BAR / 6
-        if HIT - .2 < at < AFTER: continue  # silence around the hit
-        putr(mus, soft(guitar(m, 3.2)), at, .62 if n == 0 else .44, (n % 3 - 1) * .25)
-    if not HIT - 3.5 < r < AFTER: putr(mus, pad(c[1:4], BAR + 1.2), r, .3)
-    if AFTER < r: putr(mus, soft(piano(c[4] + 12, 3.5)), r + BAR / 3, .2, .3)
-    r += BAR; b += 1
+soft = lambda x, hi=2000: band(x, 40, hi)
+def kalimba(m, d=1.6): t = T(d); f = hz(m); return fade((np.sin(2 * np.pi * f * t) * np.exp(-t * 3.6) + .28 * np.sin(4 * np.pi * f * t) * np.exp(-t * 7) + .12 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t * 26)) * np.minimum(t / .003, 1), .002, .2) * .5
+def bass(m, d=.9): t = T(d); f = hz(m); return fade((np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 2.6) * np.minimum(t / .012, 1), .005, .15) * .55
+def shaker(): t = T(.09); return band(noise(.09), 3500, 9000) * np.minimum(t / .02, 1) * np.exp(-t * 45) * .3
+def snap(): t = T(.12); return band(noise(.12), 900, 3200) * np.exp(-t * 55) * .5
+_ = None
+MINOR = [(45, (57, 60, 64)), (41, (57, 60, 65)), (48, (55, 60, 64)), (43, (55, 59, 62))]
+MAJOR = [(48, (55, 60, 64)), (43, (55, 59, 62)), (45, (57, 60, 64)), (41, (57, 60, 65))]
+HOOK = [69, 72, 76, _, 74, 72, _, 71,  72, _, 69, _, 65, _, _, _,  67, 72, 76, _, 79, 76, _, 74,  74, _, 71, _, 67, _, _, _]
+HOOK_MAJ = [72, 76, 79, _, 77, 76, _, 74,  74, _, 71, _, 67, _, _, _,  72, 76, 81, _, 79, 76, _, 72,  77, _, 76, _, 72, _, _, _]
+E8 = 60 / 88 / 2; END, SNEAK, HIT, AFTER, WARM = Q["end"], R(27.9), R(38.3), R(40.7), R(58.9)
+def play(a, b, hook, chords, mode):
+    e = E8 * (2 if mode == "sad" else 1); k = 0
+    while a + k * e < b - .05:
+        r, bar, q = a + k * e, chords[(k // 8) % 4], k % 8; m = hook[k % 32]
+        if mode == "sad":  # half-time piano, soft pad
+            if m: putr(mus, soft(piano(m, 3.2), 2600), r, .5, .15)
+            if q == 0: putr(mus, pad(bar[1], min(8 * e + 1, b - r + .8)), r, .34)
+            if q in (0, 4): putr(mus, soft(piano(bar[0] + (12 if q else 0), 3.2), 1600), r, .42, -.2)
+        elif mode == "sneak":  # melody an octave down, bare
+            if m: putr(mus, soft(pizz(m - 12), 1800), r, .42, .15)
+            if q in (0, 3): putr(mus, bass(bar[0]), r, .55)
+        else:
+            if m: putr(mus, kalimba(m), r, .62, .18); putr(mus, soft(guitar(m - 12, 1.4)), r, .2 if mode == "play" else .34, -.2)
+            if q in (0, 3, 6): putr(mus, bass(bar[0]), r, .62 if q == 0 else .4)
+            if q in (2, 4, 7) or mode == "warm" and q == 0:
+                for n, c in enumerate(bar[1]): putr(mus, soft(guitar(c, 1.5)), r + n * .014, .2, (n - 1) * .3)
+            putr(mus, shaker(), r, .22 if k % 2 else .1, .4)
+            if q == 4: putr(mus, snap(), r, .2, -.3)
+            if mode == "warm" and q == 0: putr(mus, pad(bar[1], 8 * e + .8), r, .24)
+        k += 1
+play(0, SNEAK, HOOK, MINOR, "play"); play(SNEAK, HIT, HOOK, MINOR, "sneak"); play(AFTER, WARM, HOOK, MINOR, "sad")
+LAST = WARM + int((END - 3.4 - WARM) / (8 * E8)) * 8 * E8; play(WARM, LAST, HOOK_MAJ, MAJOR, "warm")
+for n, m in enumerate((48, 55, 60, 64, 67, 72)): putr(mus, soft(guitar(m, 4), 2600), LAST + n * .07, .5); putr(mus, kalimba(m + 12, 3), LAST + n * .07, .25 if n > 2 else 0)
 # ---------- sound effects ----------
 def thud(f=70, d=.35, n=.5): t = T(d); return np.sin(2 * np.pi * (f + f * np.exp(-t * 35)) * t) * np.exp(-t * 14) + n * band(noise(d), 80, 900) * np.exp(-t * 28)
 def step(): return thud(85, .16, .7) * .35
@@ -95,6 +116,6 @@ if len(sys.argv) > 2:  # 48 kHz narration: duck the music under it
     w = wave.open(sys.argv[2]); assert w.getframerate() == SR and w.getsampwidth() == 2; q = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).mean(1) / 32768; nar = np.zeros(N); nar[:min(N, len(q))] = q[:N]
     e = smooth(np.abs(nar), 9600); mus *= (1 - .45 * np.clip(smooth(e, 24000) / .03, 0, 1))[:, None]
 sfx = np.stack([band(sfx[:, c], 30, 5000) for c in (0, 1)], 1); mix = mus * .75 + sfx * .3 + amb * .7
-if nar is not None: mix = mix * float(os.environ.get("BED", .28)) + nar[:, None]
+if nar is not None: mix = mix * float(os.environ.get("BED", .4)) + nar[:, None]
 n = int(2.2 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]; mix = np.tanh(mix * .9); mix *= .89 / np.abs(mix).max()
 w = wave.open(sys.argv[1], "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes()); w.close(); print("sound", round(N / SR, 2), "s")
