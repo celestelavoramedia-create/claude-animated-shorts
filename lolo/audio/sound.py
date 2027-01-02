@@ -102,7 +102,7 @@ nar = None
 if len(sys.argv) > 2:
     f = wave.open(sys.argv[2]); assert f.getframerate() == SR and f.getsampwidth() == 2; q = np.frombuffer(f.readframes(f.getnframes()), "<i2").reshape(-1, f.getnchannels()).mean(1) / 32768; nar = np.zeros(N); nar[:min(N, len(q))] = q[:N]
     mus *= (1 - .45 * np.clip(smooth(smooth(np.abs(nar), 9600), 24000) / .03, 0, 1))[:, None]
-mix = mus * .75 + sfx * .36 + amb * .8
-if nar is not None: mix = mix * .4 + nar[:, None]
+mix = mus * .75 * float(os.environ.get("MUSIC", 1)) + sfx * .36 + amb * .8
+if nar is not None: mix = mix * float(os.environ.get("BED", .4)) + nar[:, None]
 n = int(2.2 * SR); mix[-n:] *= np.linspace(1, 0, n)[:, None]; mix = np.tanh(mix * .9); mix *= .89 / np.abs(mix).max()
 f = wave.open(sys.argv[1], "wb"); f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((mix * 32767).astype("<i2").tobytes()); f.close(); print("sound", round(N / SR, 2), "s")

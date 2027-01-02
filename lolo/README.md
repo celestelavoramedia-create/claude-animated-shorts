@@ -1,6 +1,6 @@
 # Nag-Reply si Lolo
 
-Second Tagalog cartoon short, in the style of `../tindahan` (shares its lighting). Animated, with captions, original music and sound effects; no voices yet.
+Second Tagalog cartoon short, in the style of `../tindahan` (shares its lighting). Animated, with captions, original music and sound effects; generated Tagalog voices.
 
     npm ci
     node render.mjs out/stills 1            # 7 scenes + 3 character sheets, 1080x1920
@@ -15,3 +15,6 @@ Second Tagalog cartoon short, in the style of `../tindahan` (shares its lighting
     python3 audio/timing.py                          # only while there is no voice recording
     node frames.mjs out/check 0.4 cuts 0.5           # one frame per shot
     node film.mjs out/lolo_preview.mp4 0.6666667 4   # whole film, 720p
+
+Voices: `python audio/voice.py <kokoro.onnx> <voices dir>` writes `out/narration.wav` and re-times the film; then pass
+`out/narration.wav` as the last argument of `film.mjs`. `MUSIC=0 python3 audio/sound.py out.wav out/narration.wav` gives voices and effects only.
