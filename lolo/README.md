@@ -1,6 +1,6 @@
 # Nag-Reply si Lolo
 
-Second Tagalog cartoon short, in the style of `../tindahan` (shares its lighting). Stills so far.
+Second Tagalog cartoon short, in the style of `../tindahan` (shares its lighting). Animated, with captions, original music and sound effects; no voices yet.
 
     npm ci
     node render.mjs out/stills 1            # 7 scenes + 3 character sheets, 1080x1920
@@ -9,3 +9,9 @@ Second Tagalog cartoon short, in the style of `../tindahan` (shares its lighting
 - `src/people.ts`: Lola Nena, Bea, Migs the rider, Lolo (photo only)
 - `src/house.ts`: dining room, bedroom, rain; `src/art.ts`: phone screens, food
 - `src/shots.ts`: camera, light and poses of each still
+- `src/story.json`: lines and captions; `audio/timing.py` estimates `src/timing.json` from it
+- `src/film.ts`: every shot as a function of time; `audio/sound.py`: score and effects
+
+    python3 audio/timing.py                          # only while there is no voice recording
+    node frames.mjs out/check 0.4 cuts 0.5           # one frame per shot
+    node film.mjs out/lolo_preview.mp4 0.6666667 4   # whole film, 720p

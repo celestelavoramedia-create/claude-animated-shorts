@@ -3,7 +3,7 @@ import { TABLE, NIGHTSTAND } from "./house";
 type V = [number, number, number];
 type B = { at: V; c: V; r: number };
 export type Shot = { pos: V; look: V; fov: number; roll?: number; light: "day" | "night" | "bulb" | "golden"; dir?: V; b0?: B; b1?: B; cB?: number; bulbOn?: boolean; focus?: V; blur?: number; shake?: number;
-  room?: "dining" | "bedroom"; /** street door angle (radians, negative = open inward) */ door?: number; smile?: boolean; /** seconds, drives the rain */ t?: number; cast: Put[] };
+  room?: "dining" | "bedroom"; /** street door angle (radians, negative = open inward) */ door?: number; /** Lolo smiles in his photo, 0..1 */ smile?: number; /** false hides every chair (shots by the door) */ chairs?: boolean; /** third chair pulled out, 0..1 */ seat?: number; /** rain heard/seen from outside */ /** seconds, drives the rain */ t?: number; cast: Put[] };
 const X = 20; // bedroom offset
 const LAMP: B = { at: [-0.05, 1.9, 0.5], c: [0.85, 0.56, 0.26], r: 3.6 };
 const dinner = { light: "bulb" as const, bulbOn: true, b0: LAMP, dir: [-0.1, 1, 0.5] as V };
@@ -29,7 +29,7 @@ export const SHOTS: Record<string, Shot> = {
     { who: "rider", at: [0, SR, ZS], blob: 0, pose: { wet: true, towel: true, turn: 0.35, tilt: 5, face: { look: [0.7, 0.2], lid: 0.12, mouth: "laughcry", tears: 0.9, brow: [-6, 3] }, L: [-14, 150], R: [-14, 150] } },
     { who: "lola", at: [0.64, SL, ZS], blob: 0, pose: { turn: -0.5, tilt: -3, face: { look: [-0.8, 0], lid: 0.34, mouth: "laughcry", brow: [-4, 0] }, L: [64, 60], R: [-20, 150], frontL: true } },
     meal(-0.62), meal(0), meal(0.62) ] },
-  kain: { ...dinner, smile: true, pos: [0.02, 1.7, 4.2], look: [0.0, 1.27, -0.2], fov: 48, focus: [0, 1.2, -0.3], blur: 4, t: 7, cast: [
+  kain: { ...dinner, smile: 1, pos: [0.02, 1.7, 4.2], look: [0.0, 1.27, -0.2], fov: 48, focus: [0, 1.2, -0.3], blur: 4, t: 7, cast: [
     { who: "rider", at: [-0.64, SR, ZS], blob: 0, pose: { towel: true, turn: 0.35, face: { squeeze: true, mouth: "smile", tears: 0.5, brow: [-4, 2] }, item: "spoon", R: [-20, 96], L: [-20, 150], frontR: true } },
     { who: "bea", at: [0.0, SB, ZS], blob: 0, pose: { turn: -0.3, face: { look: [-0.7, 0.2], lid: 0.2, mouth: "smile", brow: [-3, -1] }, L: [-20, 150], R: [-20, 150] } },
     { who: "lola", at: [0.64, SL, ZS], blob: 0, pose: { turn: -0.45, tilt: -4, face: { look: [-0.8, 0.1], lid: 0.36, mouth: "smile", brow: [-4, 1] }, L: [-30, 110], R: [-30, 110], frontL: true, frontR: true } },

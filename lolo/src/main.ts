@@ -9,6 +9,8 @@ import { PRESETS, U, applyPreset, card } from "../../tindahan/src/light";
 import { person, CW, CH, SOLE, SU, Who, Pose } from "./people";
 import { SHOTS, Shot } from "./shots";
 import { art, Art } from "./art";
+import { SCENES, LN, T_END } from "./film";
+import story from "./story.json";
 import lilita from "@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2";
 import b6 from "@fontsource/baloo-2/files/baloo-2-latin-600-normal.woff2";
 import b8 from "@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2";
@@ -56,13 +58,32 @@ const draw = (s: Shot, w: number, h: number, n = 0) => {
   const P = PRESETS[s.light]; applyPreset(P, W.sky, W.scene); const d = new THREE.Vector3(...(s.dir ?? P.dir)).normalize(); W.key.target.position.set(s.room === "bedroom" ? 20 : 0, 1, 0.5); W.key.position.copy(d).multiplyScalar(34).add(W.key.target.position); W.key.target.updateMatrixWorld();
   U.uB0.value.set(...(s.b0?.at ?? [0, 0, 0])); U.uB0c.value.set(...(s.b0?.c ?? [0, 0, 0])); U.uB1.value.set(...(s.b1?.at ?? [0, 0, 0])); U.uB1c.value.set(...(s.b1?.c ?? [0, 0, 0])); U.uBr.value.set(s.b0?.r ?? 1, s.b1?.r ?? 1); U.cB.value = s.cB ?? 1;
   const bed = s.room === "bedroom"; (W.bulb.material as THREE.MeshBasicMaterial).color.setRGB(...((s.bulbOn ? [6, 4, 1.9] : [0.5, 0.48, 0.42]) as [number, number, number]));
-  W.dining.visible = !bed; W.bedroom.visible = bed; W.door.rotation.y = s.door ?? 0; W.setRain(s.t ?? 0, bed ? 20 : 0); for (const o of W.faces) o.visible = !s.smile; for (const o of W.smiles) o.visible = !!s.smile;
+  W.dining.visible = !bed; W.bedroom.visible = bed; W.door.rotation.y = s.door ?? 0; W.setRain(s.t ?? 0, bed ? 20 : 0); W.seats.visible = W.seat.visible = s.chairs ?? true; W.seat.position.set(0.1 * (s.seat ?? 0), 0, -0.24 * (s.seat ?? 0)); W.seat.rotation.y = 0; for (const o of W.smiles) { o.visible = !!s.smile; (o.material as THREE.Material).opacity = s.smile ?? 0; }
   s.cast.forEach(place);
   grade.set(P.grade === "day" ? GRADE_DAY2 : P.grade === "night" ? NIGHT : BULB);
   const f = new THREE.Vector3(...(s.focus ?? s.look)).sub(cam.position).dot(cam.getWorldDirection(new THREE.Vector3())); lens.focus = f; lens.cInf = s.blur ?? 0;
   comp.render(0);
 };
 const shot = async (name: string, w: number, h: number) => { draw(SHOTS[name], w, h); return R.domElement.toDataURL("image/png"); };
+// ---------------- captions and frames ----------------
+const FPS = story.fps, cl = (x: number) => Math.max(0, Math.min(1, x)), sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); }; let out: HTMLCanvasElement;
+const words = (g: CanvasRenderingContext2D, s: string, y: number, size: number, fill: string, a: number, max = 940) => {
+  if (a <= 0) return; g.save(); g.globalAlpha = a; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `${size}px 'Lilita One'`; const w = g.measureText(s).width; if (w > max) g.font = `${(size * max) / w}px 'Lilita One'`;
+  g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.lineWidth = size * 0.23; g.strokeStyle = "#1b1020"; g.strokeText(s, 540, y); g.shadowColor = "transparent"; g.fillStyle = fill; g.fillText(s, 540, y); g.restore();
+};
+const caption = (g: CanvasRenderingContext2D, t: number) => {
+  const i = LN.findIndex((q, k) => q.caps.length && t >= q.s - 0.05 && t < Math.min(q.e + 0.4, (LN[k + 1]?.s ?? 999) - 0.05)); if (i < 0) return; const q = LN[i], l = story.lines[i] as { c: string[]; y?: number }; let k = 0; while (k < q.caps.length - 1 && t >= q.caps[k + 1]) k++;
+  words(g, l.c[k], (l as { cy?: number[] }).cy?.[k] ?? 1420, 86, l.y ? "#ffd23f" : "#ffffff", cl((t - q.caps[k]) / 0.3 + 0.1) * cl((q.e + 0.4 - t) / 0.25));
+};
+const frame = (n: number, k = 1, q = 0.93) => {
+  const t = n / FPS, w = Math.round(1080 * k), h = Math.round(1920 * k); if (!out) out = document.createElement("canvas"); if (out.width !== w) { out.width = w; out.height = h; } const g = out.getContext("2d")!;
+  let i = 0; while (i < SCENES.length - 1 && t >= SCENES[i + 1].t0) i++; let from = i, to = i, mix = 1;
+  for (const c of [i, i + 1]) { const s = SCENES[c]; if (!c || !s) continue; const half = s.fade ?? 0.35, x = (t - s.t0 + half) / (2 * half); if (x > 0 && x < 1) { from = c - 1; to = c; mix = sm(x); } }
+  const paint = (c: number, a: number) => { draw({ t, ...SCENES[c].f(t) }, w, h, n); g.globalAlpha = a; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(R.domElement, 0, 0); g.globalAlpha = 1; };
+  paint(from, 1); if (to !== from) paint(to, mix); g.setTransform(k, 0, 0, k, 0, 0);
+  const a = cl((3.1 - t) / 0.5); words(g, story.title[0], 300, 104, "#ffffff", a, 960); words(g, story.title[1], 425, 118, "#ffd23f", a * (t < 0.01 ? 1 : 1), 960);
+  caption(g, t); const o = cl((t - (T_END - 1.5)) / 1.4); if (o > 0) { g.fillStyle = `rgba(12,6,16,${o})`; g.fillRect(0, 0, 1080, 1920); } return out.toDataURL("image/jpeg", q);
+};
 /** flat sheets on paper (no 3D) for character approval */
 const sheet = (who: Who, title: string, sub: string, bg: string, poses: Pose[], names: string[], body: Pose[]) => {
   const c = document.createElement("canvas"); c.width = 1920; c.height = 1350; const g = c.getContext("2d")!; g.fillStyle = bg; g.fillRect(0, 0, 1920, 1350);
@@ -72,4 +93,4 @@ const sheet = (who: Who, title: string, sub: string, bg: string, poses: Pose[], 
   poses.forEach((q, i) => { const x = 1030 + (i % 2) * 440, y = 250 + Math.floor(i / 2) * 530; g.save(); g.beginPath(); g.roundRect(x, y, 400, 440, 36); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); g.clip(); const im = canvasFor((p) => person(p, who, q), 2), hy = { lola: 640, rider: 510, bea: 590, lolo: 520 }[who], S = 1.12; g.drawImage(im, x + 200 - 500 * S, y + 225 - hy * S, CW * S, CH * S); g.restore(); g.fillStyle = INK; g.textAlign = "center"; g.font = "600 38px 'Baloo 2'"; g.fillText(names[i], x + 200, y + 484); g.textAlign = "left"; });
   return c.toDataURL("image/png");
 };
-Object.assign(window, { init, shot, sheet, names: Object.keys(SHOTS) });
+Object.assign(window, { init, shot, sheet, names: Object.keys(SHOTS), frame, at: (t: number) => Math.round(t * FPS), info: { total: Math.round(T_END * FPS), fps: FPS, end: T_END, cuts: SCENES.map((c) => [c.id, c.t0]) } });

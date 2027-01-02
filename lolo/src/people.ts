@@ -132,7 +132,7 @@ export const meal = (p: Pen, x: number, y: number, s = 1, eaten = 0) => {
 export const pitcher = (p: Pen, hx: number, hy: number, rot: number) => {
   const keep = p.rot; p.rot = [rad(rot), hx, hy]; const x = hx - 78, y = hy;
   p.stroke(qb([x + 44, y - 50], [x + 104, y - 4], [x + 44, y + 50]), 24); p.stroke(qb([x + 44, y - 50], [x + 104, y - 4], [x + 44, y + 50]), 11, "#9fd0dd");
-  p.poly([[x - 66, y - 92], [x + 46, y - 84], [x + 52, y + 84], [x - 52, y + 84]], "#c4e6ee", 9); p.poly([[x - 50, y - 22], [x + 43, y - 22], [x + 46, y + 78], [x - 47, y + 78]], "#7fc0d8", 0); p.stroke([[x - 30, y - 60], [x - 26, y + 50]], 8, "#ffffff"); p.rot = keep;
+  p.poly([[x - 84, y - 104], [x + 46, y - 92], [x + 54, y + 92], [x - 54, y + 92]], "#bfe3ec", 10); p.poly([[x - 57, y - 20], [x + 44, y - 20], [x + 47, y + 84], [x - 48, y + 84]], "#5fb0cc", 0); p.stroke([[x - 56, y - 20], [x + 43, y - 20]], 5, "#2f7f9c"); p.poly([[x - 74, y - 104], [x + 50, y - 96], [x + 50, y - 72], [x - 66, y - 80]], "#3f8fae", 8); p.stroke([[x - 34, y - 50], [x - 30, y + 62]], 9, "#f2fbff"); p.rot = keep;
 };
 export const phoneSmall = (p: Pen, x: number, y: number) => { p.poly([[x - 27, y - 52], [x + 27, y - 52], [x + 27, y + 52], [x - 27, y + 52]], "#2f3340", 8); p.poly([[x - 19, y - 42], [x + 19, y - 42], [x + 19, y + 38], [x - 19, y + 38]], "#8fd6e8", 0); };
 export const person = (p: Pen, who: Who, o: Pose = {}) => {
